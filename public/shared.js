@@ -100,6 +100,20 @@ export class Room {
     this.poll?.abort();
   }
 
+  // พักการฟัง ใช้กับหน้าที่เปิดทิ้งไว้ จะได้ไม่กินโควตาของโฮสต์ไปเรื่อยๆ
+  rest() {
+    if (this.resting) return;
+    this.resting = new Promise(done => { this.wakeUp = done; });
+    this.poll?.abort();
+  }
+
+  async wake() {
+    if (!this.resting) return;
+    await this.refresh();
+    this.resting = null;
+    this.wakeUp();
+  }
+
   // ถามเซิร์ฟเวอร์ค้างไว้ พอมีอะไรเปลี่ยนจะตอบกลับทันที แล้วถามใหม่ วนไปเรื่อยๆ
   async follow({ restWhenHidden, onLink, onGone }) {
     if (restWhenHidden) {
@@ -109,6 +123,7 @@ export class Room {
     let linked = true;
     const link = ok => { if (ok !== linked) onLink?.(linked = ok); };
     for (;;) {
+      if (this.resting) await this.resting;
       while (restWhenHidden && document.hidden) {
         await new Promise(done => document.addEventListener('visibilitychange', done, { once: true }));
       }

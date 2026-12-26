@@ -27,7 +27,7 @@
           <button class="btn" data-tab="manage"><svg class="i" aria-hidden="true"><use href="/icons.svg#tune"/></svg>จัดการห้อง</button>
         </div>
       </div>
-      <figure class="qr"><div class="code"></div><figcaption><a target="_blank" rel="noopener"></a></figcaption></figure>
+      <figure class="qr"><div class="code"><p class="opening">กำลังเปิดห้อง</p></div><figcaption><a target="_blank" rel="noopener"></a></figcaption></figure>
     </section>
 
     <section id="card" aria-live="polite">
@@ -39,6 +39,12 @@
         <button class="btn main" data-do="begin">เริ่มเพลง</button>
         <button class="btn" data-do="skip">ข้ามเพลงนี้</button>
       </div>
+    </section>
+
+    <section id="resting">
+      <h2>จอพักอยู่</h2>
+      <p>ไม่มีใครเพิ่มเพลงมา 2 ชั่วโมงแล้ว คิวและเพลย์ลิสต์ยังอยู่ครบ</p>
+      <button class="btn main" data-do="resume">เปิดจอต่อ</button>
     </section>
   </main>
 
@@ -63,7 +69,7 @@
 
   <aside id="side">
     <div class="pane" data-pane="queue">
-      <figure class="qr"><div class="code"></div><figcaption><b>สแกนขอเพลง</b><a target="_blank" rel="noopener"></a></figcaption></figure>
+      <figure class="qr"><div class="code"><p class="opening">กำลังเปิดห้อง</p></div><figcaption><b>สแกนขอเพลง</b><a target="_blank" rel="noopener"></a></figcaption></figure>
       <h2>คิวต่อไป <small id="count"></small></h2>
       <ol id="queue"></ol>
     </div>

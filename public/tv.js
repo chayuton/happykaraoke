@@ -22,6 +22,8 @@ let failures = 0; // เปิดไม่ได้ติดกันกี่�
 let lastCommand = null;
 let countdown;
 let settle;
+let lastNews = Date.now(); // ครั้งล่าสุดที่มีความเคลื่อนไหว
+let lastVersion = 0;
 
 // ---------- YouTube ----------
 
@@ -38,8 +40,9 @@ const REASONS = {
   2: 'ลิงก์วิดีโอไม่ถูกต้อง',
   5: 'เบราว์เซอร์นี้เล่นวิดีโอนี้ไม่ได้',
   100: 'วิดีโอถูกลบหรือตั้งเป็นส่วนตัว',
-  101: 'เจ้าของวิดีโอไม่ให้เปิดนอก YouTube',
-  150: 'เจ้าของวิดีโอไม่ให้เปิดนอก YouTube',
+  // 101 กับ 150 เป็นเหตุเดียวกัน YouTube ไม่บอกว่าเพราะเจ้าของปิดไว้หรือเพราะอยากให้ล็อกอิน
+  101: 'เจ้าของวิดีโออาจไม่ให้เปิดนอก YouTube หรือ YouTube อยากให้ล็อกอินบนเครื่องนี้ก่อน',
+  150: 'เจ้าของวิดีโออาจไม่ให้เปิดนอก YouTube หรือ YouTube อยากให้ล็อกอินบนเครื่องนี้ก่อน',
 };
 
 function load(vid) {
@@ -83,7 +86,9 @@ function onProblem({ data: code }) {
   }
   failures += 1;
   const reason = `เปิดเพลงนี้ไม่ได้: ${REASONS[code] || 'YouTube แจ้งข้อผิดพลาด'}`;
-  if (failures >= 3) return pauseScreen(song, `${reason} เปิดไม่ได้ติดกันหลายเพลงแล้ว เช็กอินเทอร์เน็ตก่อนไปต่อ`, 'ลองใหม่');
+  if (failures >= 3) {
+    return pauseScreen(song, 'เปิดไม่ได้ 3 เพลงติดกัน เช็กอินเทอร์เน็ต หรือเปิด youtube.com ในเบราว์เซอร์นี้แล้วล็อกอิน จากนั้นกดลองใหม่', 'ลองใหม่');
+  }
   pauseScreen(song, `${reason} กำลังข้ามไปเพลงถัดไป`, 'ลองใหม่');
   countdown = setTimeout(() => advance(code), 6000);
 }
@@ -102,6 +107,7 @@ function stop() {
 }
 
 function onState(state) {
+  if (state.v !== lastVersion) { lastVersion = state.v; lastNews = Date.now(); }
   if (state.cmd.n !== lastCommand) {
     if (lastCommand !== null) obey(state.cmd.what);
     lastCommand = state.cmd.n;
@@ -206,6 +212,33 @@ async function stayAwake() {
   try { if (!awake || awake.released) awake = await navigator.wakeLock.request('screen'); } catch { /* บางเครื่องไม่รองรับ */ }
 }
 
+// บนเว็บออนไลน์ ถ้าไม่มีใครขยับ 2 ชั่วโมง จอจะพักจนกว่าจะมีคนแตะ
+// เปิดทิ้งไว้ข้ามวันจะได้ไม่ใช้โควตาฟรีของโฮสต์จนหมด ส่วนบนคอมพิวเตอร์ของตัวเองไม่ต้องพัก
+const REST_AFTER = 2 * 60 * 60 * 1000;
+if (location.protocol === 'https:') {
+  setInterval(() => {
+    const state = player?.getPlayerState?.();
+    if (body.dataset.phase === 'playing' && (state === 1 || state === 3)) lastNews = Date.now();
+    if (!room?.state || room.resting || Date.now() - lastNews < REST_AFTER) return;
+    stop();
+    phase('resting');
+    room.rest();
+  }, 60_000);
+}
+
+async function resume() {
+  try {
+    await room.wake();
+  } catch (e) {
+    if (e.code === 'gone') return location.reload();
+    return toast(e.message);
+  }
+  lastNews = Date.now();
+  shown = null;
+  phase('idle');
+  onState(room.state);
+}
+
 // ---------- วาดหน้าจอ ----------
 
 function drawQueue({ queue }) {
@@ -283,7 +316,8 @@ function drawQr() {
     $('.code', figure).innerHTML = qrSvg(link);
     const a = $('a', figure);
     a.href = link;
-    a.textContent = link.replace(/^https?:\/\//, '');
+    // ถ้าที่อยู่ยาวจนต้องขึ้นบรรทัดใหม่ ให้ตัดก่อนรหัสห้องเสมอ
+    a.innerHTML = `${esc(baseUrl().replace(/^https?:\/\//, ''))}<wbr><b>/${esc(room.id)}</b>`;
   }
   $('.keyqr .code').innerHTML = '';
   $('.keyqr').hidden = true;
@@ -304,6 +338,7 @@ function extraPanel() {
 
 const actions = {
   begin: play,
+  resume,
   skip: () => advance(),
   restart: () => obey('restart'),
   toggle() {
@@ -322,7 +357,7 @@ const actions = {
   },
 };
 
-document.addEventListener('pointerdown', () => { clicked = true; }, { capture: true, passive: true });
+document.addEventListener('pointerdown', () => { clicked = true; lastNews = Date.now(); }, { capture: true, passive: true });
 document.addEventListener('click', e => {
   const button = e.target.closest('button');
   if (!button) return;
