@@ -7,7 +7,8 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "start": "node server.js",
-    "build": "node vendor.js"
+    "build": "node vendor.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-thai-looped": "6.0.0",

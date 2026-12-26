@@ -88,6 +88,7 @@ function showTab(name) {
   body.dataset.view = name;
   for (const tab of document.querySelectorAll('#tabs button')) tab.setAttribute('aria-pressed', tab.dataset.tab === name);
   if (name === 'manage' && !panel) panel = createPanel($('#panel'), { room, singer: () => profile });
+  if (name === 'manage') room.refresh().catch(() => {}); // ขอจำนวนที่ค้นไปล่าสุด
   scrollTo(0, 0);
 }
 

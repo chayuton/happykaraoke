@@ -34,7 +34,7 @@ function lanUrls() {
 
 const app = createApp({
   store: openStore(join(HERE, 'data', 'rooms.json')),
-  info: () => ({ urls: process.env.PUBLIC_URL ? [process.env.PUBLIC_URL] : lanUrls() }),
+  info: () => ({ urls: process.env.PUBLIC_URL ? [process.env.PUBLIC_URL] : lanUrls(), online: !!process.env.PUBLIC_URL }),
 });
 
 async function serveFile(req, res) {

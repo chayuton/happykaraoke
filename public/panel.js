@@ -6,6 +6,7 @@ import { createKeyBox } from './keybox.js';
 export function createPanel(root, { room, singer, phoneLink, onTv = false, extra = '' }) {
   root.classList.add('manage');
   root.innerHTML = `
+    <section data-part="key"></section>
     <section>
       <h2>เพลย์ลิสต์ที่บันทึกไว้</h2>
       <ul class="saved"></ul>
@@ -33,7 +34,6 @@ export function createPanel(root, { room, singer, phoneLink, onTv = false, extra
         <select name="gap"><option value="0">ไม่พัก</option><option value="5">5 วินาที</option><option value="10">10 วินาที</option><option value="20">20 วินาที</option></select></label>
     </section>
     ${extra}
-    <section data-part="key"></section>
     <section>
       <h2>ห้องนี้</h2>
       <div class="row">
@@ -45,9 +45,7 @@ export function createPanel(root, { room, singer, phoneLink, onTv = false, extra
     </section>`;
 
   const saved = $('.saved', root);
-  const keyPart = $('[data-part=key]', root);
-  if (!room.state?.hasKey) root.prepend(keyPart); // ยังไม่มี Key ให้เห็นเป็นอย่างแรก
-  const keyBox = createKeyBox(keyPart, { room, phoneLink });
+  const keyBox = createKeyBox($('[data-part=key]', root), { room, phoneLink, onTv });
 
   function draw(state) {
     if (!state.host) return;
@@ -106,7 +104,7 @@ export function createPanel(root, { room, singer, phoneLink, onTv = false, extra
   // ปุ่มที่ย้อนกลับไม่ได้ ต้องแตะสองครั้ง
   const really = {
     clear: async () => { await room.act('clear'); return 'ล้างคิวแล้ว'; },
-    dropKey: async () => { await room.act('settings', { ytKey: '' }); return 'ลบ Key ของห้องนี้แล้ว'; },
+    dropKey: async () => { await room.act('settings', { ytKey: '' }); return 'ลบ Key แล้ว'; },
     dropList: async button => { await room.act('dropList', { id: button.dataset.id }); return 'ลบเพลย์ลิสต์แล้ว'; },
     rotate: async () => {
       const next = await room.act('rotate');

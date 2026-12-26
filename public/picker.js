@@ -42,8 +42,8 @@ export function createPicker(root, { room, singer }) {
     const find = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${text} คาราโอเกะ`.trim())}`;
     const invite = room.state.host && !room.state.hasKey ? `
       <section class="problem">
-        <p style="margin-bottom:10px">อยากพิมพ์ชื่อเพลงแล้วค้นหาได้เลย ใส่ YouTube API Key ครั้งเดียว ใช้ได้ทั้งห้อง</p>
-        <button class="btn main" data-setkey>${icon('key')} ใส่ YouTube API Key</button>
+        <p style="margin-bottom:10px">อยากพิมพ์ชื่อเพลงแล้วค้นหาได้เลย ติดตั้ง API ครั้งเดียว ใช้ได้ทั้งห้อง</p>
+        <button class="btn main" data-setkey>${icon('key')} ติดตั้ง API</button>
       </section>` : '';
     return `${invite}
       <section>

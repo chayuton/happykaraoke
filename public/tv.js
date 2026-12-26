@@ -10,6 +10,7 @@ import {
 } from './shared.js';
 import { createPicker } from './picker.js';
 import { createPanel } from './panel.js';
+import { createSetup } from './setup.js';
 
 const { body } = document;
 let room;
@@ -119,6 +120,7 @@ function onState(state) {
     if (next) prepare(state.now); else phase('idle');
   }
   $('#setkey').hidden = state.hasKey;
+  if (next || state.hasKey) setup.close(); // มีเพลงขึ้นจอ หรือติดตั้งจากมือถือเสร็จแล้ว
   drawQueue(state);
   drawStrip(state);
 }
@@ -287,11 +289,14 @@ function drawButtons() {
 
 const small = matchMedia('(max-width: 820px), (orientation: portrait)');
 let panel;
+let setup;
 
 function showTab(name) {
   body.dataset.side = name;
   for (const pane of document.querySelectorAll('.pane')) pane.hidden = pane.dataset.pane !== name;
   for (const tab of document.querySelectorAll('#tabs button')) tab.setAttribute('aria-pressed', tab.dataset.tab === name);
+  // จำนวนที่ค้นไปอาจเปลี่ยนโดยห้องไม่เปลี่ยน ขอตัวเลขล่าสุดตอนเปิดดู
+  if (name === 'manage') room.refresh().catch(() => {});
   if (name === 'add') $('#picker input').focus({ preventScroll: true });
   if (small.matches) requestAnimationFrame(() => (name === 'queue' ? scrollTo(0, 0) : $('#side').scrollIntoView()));
 }
@@ -308,6 +313,7 @@ for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel']) {
 // ---------- QR Code ----------
 
 let addresses = [];
+let online = false;
 function baseUrl() {
   const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
   if (!local) return addresses.find(url => url.startsWith('https://')) || location.origin;
@@ -356,6 +362,10 @@ const actions = {
     if (player?.getPlayerState?.() === 2) player.playVideo(); else player?.pauseVideo?.();
   },
   setkey() {
+    if (body.dataset.phase === 'idle' && !room.state.hasKey) {
+      showTab('queue');
+      return setup.open();
+    }
     showTab('manage');
     requestAnimationFrame(() => requestAnimationFrame(panel.openKey));
   },
@@ -420,7 +430,7 @@ async function enter() {
 async function start() {
   for (;;) {
     try {
-      addresses = (await getInfo()).urls;
+      ({ urls: addresses, online } = await getInfo());
       await enter();
       break;
     } catch (e) {
@@ -430,6 +440,9 @@ async function start() {
   }
   createPicker($('#picker'), { room, singer });
   panel = createPanel($('#panel'), { room, singer, onTv: true, extra: extraPanel(), phoneLink: () => hostLink('key') });
+  setup = createSetup($('#setup'), {
+    room, online, phoneLink: () => hostLink('key'), onSkip: () => memory.set('skipSetup', true),
+  });
   document.addEventListener('setkey', actions.setkey);
   document.addEventListener('findsong', () => showTab('add'));
   $('#panel').addEventListener('moved', e => { memory.set('room', e.detail); drawQr(); });
@@ -438,6 +451,7 @@ async function start() {
   });
   drawQr();
   showTab('queue');
+  if (!room.state.hasKey && !memory.get('skipSetup')) setup.open();
   room.watch(onState);
   room.follow({
     onLink: ok => toast(ok ? 'กลับมาเชื่อมต่อแล้ว' : 'การเชื่อมต่อหลุด กำลังต่อใหม่'),
