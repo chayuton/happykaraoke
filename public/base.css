@@ -116,7 +116,6 @@ input:focus, select:focus { outline: 3px solid var(--mist); outline-offset: 1px;
 .chip:hover { border-color: #fff; }
 .picks { display: grid; gap: 20px; margin-top: 16px; }
 .picks > section > h2 { margin-bottom: 4px; }
-.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 details.list { border-top: 1px solid var(--line); }
 details.list > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 0; cursor: pointer; font-size: 1.05rem; list-style: none; }
 details.list > summary::-webkit-details-marker { display: none; }
@@ -132,8 +131,11 @@ details.list[open] > summary .i { transform: rotate(180deg); }
 .switch input { appearance: none; -webkit-appearance: none; width: 52px; height: 30px; margin: 0; border-radius: 15px; background: var(--deep); border: 2px solid var(--mist); position: relative; cursor: pointer; }
 .switch input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--mist); transition: transform .18s; }
 .switch input:checked { background: #fff; border-color: #fff; }
+.switch input:focus:not(:focus-visible) { outline: none; }
 .switch input:checked::before { transform: translateX(22px); background: var(--screen); }
 .switch small { grid-column: 1; margin-top: -6px; }
+.mode { margin-top: 4px; }
+.mode span { font-weight: 600; }
 
 /* หน้าจัดการ */
 .masked { -webkit-text-security: disc; }

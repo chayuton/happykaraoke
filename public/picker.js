@@ -1,6 +1,6 @@
 // ส่วนเลือกเพลง ใช้ทั้งบนมือถือแขกและแท็บเพิ่มเพลงบนจอทีวี
 
-import { $, clock, esc, icon, paint, thumb, toast } from './shared.js';
+import { $, clock, esc, icon, memory, paint, thumb, toast } from './shared.js';
 
 const GENRES = ['ลูกทุ่ง', 'สตริงยุค 90', 'เพื่อชีวิต', 'อีสาน', 'ลูกกรุง', 'เพลงคู่', 'เพลงสากล'];
 const isLink = text => /(youtube\.com|youtu\.be)\//i.test(text);
@@ -15,7 +15,7 @@ const rows = songs => `<ul>${songs.map(row).join('')}</ul>`;
 
 export function createPicker(root, { room, singer }) {
   let q = '';
-  let everything = false; // false = เติมคำว่าคาราโอเกะให้ตอนค้นหา
+  let karaoke = memory.get('karaokeMode') !== false; // เปิดไว้ก่อน แต่ละเครื่องจำค่าของตัวเอง
   let found = null; // { loading } | { songs, link } | { error, code }
   let ticket = 0;
   const open = new Set();
@@ -25,8 +25,9 @@ export function createPicker(root, { room, singer }) {
       <input type="search" name="q" placeholder="ชื่อเพลง หรือวางลิงก์ YouTube" aria-label="ชื่อเพลง ศิลปิน หรือลิงก์ YouTube" autocomplete="off" enterkeyhint="search">
       <button class="btn main" aria-label="ค้นหา">${icon('search')}</button>
     </form>
+    <label class="switch mode"><span>โหมดคาราโอเกะ</span><input type="checkbox" name="karaoke" ${karaoke ? 'checked' : ''}><small></small></label>
     <div class="picks"></div>`;
-  const input = $('input', root);
+  const input = $('[name=q]', root);
   const picks = $('.picks', root);
 
   function inRoom(text) {
@@ -39,7 +40,8 @@ export function createPicker(root, { room, singer }) {
   }
 
   function byLink(text) {
-    const find = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${text} คาราโอเกะ`.trim())}`;
+    const words = karaoke ? `${text} คาราโอเกะ`.trim() : text;
+    const find = words ? `https://www.youtube.com/results?search_query=${encodeURIComponent(words)}` : 'https://www.youtube.com/';
     const invite = room.state.host && !room.state.hasKey ? `
       <section class="problem">
         <p style="margin-bottom:10px">อยากพิมพ์ชื่อเพลงแล้วค้นหาได้เลย ติดตั้ง API ครั้งเดียว ใช้ได้ทั้งห้อง</p>
@@ -49,7 +51,7 @@ export function createPicker(root, { room, singer }) {
       <section>
         <h2>เพิ่มเพลงด้วยลิงก์ YouTube</h2>
         <ol class="steps">
-          <li>เปิด YouTube หาเพลงที่มีคำว่าคาราโอเกะ</li>
+          <li>เปิด YouTube ${karaoke ? 'หาเพลงที่มีคำว่าคาราโอเกะ' : 'หาเพลงที่อยากร้อง'}</li>
           <li>กด แชร์ แล้วเลือก คัดลอกลิงก์</li>
           <li>กลับมาวางลิงก์ในช่องด้านบน</li>
         </ol>
@@ -66,7 +68,7 @@ export function createPicker(root, { room, singer }) {
         ${open.has(list.id) ? rows(list.songs) : ''}
       </details>`).join('');
     return [
-      hasKey ? `<section><p class="small" style="margin-bottom:12px">พิมพ์ชื่อเพลงหรือศิลปิน แอปเติมคำว่าคาราโอเกะให้เอง หรือเริ่มจากแนวเพลง</p>
+      hasKey ? `<section><p class="small" style="margin-bottom:12px">พิมพ์ชื่อเพลงหรือศิลปิน หรือเริ่มจากแนวเพลง</p>
         <div class="chips">${GENRES.map(name => `<button class="chip" data-q="${name}">${name}</button>`).join('')}</div></section>` : byLink(''),
       lists.length ? `<section><h2>เพลย์ลิสต์ของห้อง</h2>${book}</section>` : '',
       history.length ? `<section><h2>เคยเปิดในห้องนี้</h2>${rows(history)}</section>` : '',
@@ -84,9 +86,8 @@ export function createPicker(root, { room, singer }) {
     }
     if (found?.songs) {
       const list = found.songs.length ? rows(found.songs)
-        : '<p class="problem">ไม่พบเพลงนี้ ลองเพิ่มชื่อศิลปิน หรือปิดตัวเลือกเฉพาะคาราโอเกะ</p>';
-      parts.push(`<section><div class="head"><h2>ผลจาก YouTube</h2>
-        <label class="switch" style="padding:0;gap:10px"><span class="small">เฉพาะคาราโอเกะ</span><input type="checkbox" data-k="only" data-only ${everything ? '' : 'checked'}></label></div>${list}</section>`);
+        : `<p class="problem">ไม่พบเพลงนี้ ลองเพิ่มชื่อศิลปิน${karaoke ? ' หรือปิดโหมดคาราโอเกะ' : ''}</p>`;
+      parts.push(`<section><h2>ผลจาก YouTube</h2>${list}</section>`);
     }
     if (!found) {
       parts.push(room.state.hasKey
@@ -124,7 +125,7 @@ export function createPicker(root, { room, singer }) {
     try {
       const { songs } = await room.get(link
         ? `/video?url=${encodeURIComponent(text)}`
-        : `/search?q=${encodeURIComponent(text)}${everything ? '&all=1' : ''}`);
+        : `/search?q=${encodeURIComponent(text)}${karaoke ? '' : '&all=1'}`);
       answer = { songs, link };
     } catch (e) {
       answer = { error: e.message, code: e.code };
@@ -171,11 +172,18 @@ export function createPicker(root, { room, singer }) {
     if ('search' in button.dataset) find(q);
     if ('setkey' in button.dataset) root.dispatchEvent(new CustomEvent('setkey', { bubbles: true }));
   });
-  root.addEventListener('change', e => {
-    if (!('only' in e.target.dataset)) return;
-    everything = !e.target.checked;
-    find(q);
+  const mode = $('[name=karaoke]', root);
+  const explain = () => {
+    $('.mode small', root).textContent = karaoke
+      ? 'เติมคำว่าคาราโอเกะให้ตอนค้นหา' : 'ค้นตามที่พิมพ์ จะเจอคลิปที่มีเสียงร้องด้วย';
+  };
+  mode.addEventListener('change', () => {
+    karaoke = mode.checked;
+    memory.set('karaokeMode', karaoke);
+    explain();
+    if (found && !isLink(q)) find(q); else draw(); // มีผลค้นหาอยู่แล้ว ให้ค้นใหม่ตามโหมดที่เลือก
   });
+  explain();
   picks.addEventListener('toggle', e => {
     const { list } = e.target.dataset;
     if (!list || e.target.open === open.has(list)) return;

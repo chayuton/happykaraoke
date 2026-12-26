@@ -47,8 +47,8 @@ legend { padding: 0 0 8px; font: 600 1.05rem/1.5 var(--head); }
 main { padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); }
 #notice:not(:empty) { display: grid; gap: 10px; margin-bottom: 14px; }
 #notice div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px; background: var(--c, var(--deep)); font-weight: 600; }
-#picker .finder { position: sticky; top: 0; z-index: 2; margin: -16px -16px 0; padding: 16px; background: var(--panel); }
-#picker .picks { margin-top: 0; }
+#picker .finder { position: sticky; top: 0; z-index: 2; margin: -16px -16px 0; padding: 16px 16px 8px; background: var(--panel); }
+#picker .mode { margin-top: 0; }
 
 #queue-title { margin-bottom: 4px; }
 #queue li, #onstage > div { display: grid; grid-template-columns: 1.9em minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
