@@ -122,6 +122,7 @@
     .steps p { grid-column: 2; color: var(--mist); text-wrap: pretty; }
     .key { max-width: 56em; color: var(--mist); text-wrap: pretty; }
     .key b { color: #fff; }
+    .key + .key { margin-top: 1rem; }
     footer { padding: 0 6vw 2.4rem; color: var(--mist); font-size: .94rem; }
 
     /* ภาพนิ่งเมื่อไม่ใช้ภาพเคลื่อนไหว: ร้องบรรทัดแรกจบ และเพิ่มเพลงแรกแล้ว */
@@ -193,7 +194,7 @@
         </h1>
         <p class="lead">เว็บคาราโอเกะสำหรับที่บ้านและ<span class="nb">งานส่วนตัว</span> <span class="nb">จอหลัก</span>เล่นวิดีโอจาก YouTube ส่วนแขกสแกน QR Code แล้วเพิ่มเพลงเข้าคิวจาก<span class="nb">มือถือตัวเอง</span> <span class="nb">ไม่ต้องลงแอป</span></p>
         <a class="open" href="https://happykaraoke.vercel.app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17L20.5 12z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>เปิดแอป</a>
-        <p class="hint">เปิดบนเครื่องที่จะใช้เป็น<span class="nb">จอหลัก</span> ถ้าเป็นทีวี พิมพ์ <b>happykaraoke.vercel.app</b> ในเบราว์เซอร์</p>
+        <p class="hint">เปิดบนเครื่องที่จะใช้เป็น<span class="nb">จอหลัก</span> <span class="nb">ครั้งแรก</span>ต้องใส่<span class="nb">รหัสเปิดห้อง</span> <span class="nb">ถ้าเป็นทีวี</span> พิมพ์ <b>happykaraoke.vercel.app</b> <span class="nb">ในเบราว์เซอร์</span></p>
       </div>
 
       <div class="phone" role="img" aria-label="ตัวอย่างหน้าจอมือถือของแขก กดเพิ่มแล้วปุ่มบอกว่าเพลงอยู่คิวที่เท่าไร">
@@ -221,6 +222,7 @@
         <li><h3>สแกนแล้วเลือกเพลง</h3><p>แขกใช้กล้อง<span class="nb">มือถือ</span>สแกน <span class="nb">ใส่ชื่อ</span> แล้วกดเพิ่ม เพลงเข้าคิวบนจอทันที</p></li>
         <li><h3>ร้องตามคิว</h3><p>เพลงเล่นต่อกันเอง และขึ้นชื่อคนร้องให้เตรียมตัวก่อนเริ่ม</p></li>
       </ol>
+      <p class="key"><b>รหัสเปิดห้อง</b> ขอจากเจ้าของเว็บ ใส่บน<span class="nb">จอหลัก</span><span class="nb">ครั้งเดียว</span> แขกที่สแกน QR Code ไม่ต้องใช้ <span class="nb">ถ้าไม่มีรหัส</span> ติดตั้งแอปบน<span class="nb">คอมพิวเตอร์</span>ของคุณเอง<span class="nb">ได้ฟรี</span> <a class="nb" href="https://github.com/chayuton/happykaraoke#readme">ดูวิธีใน GitHub</a></p>
       <p class="key"><b>อยากพิมพ์ชื่อเพลงค้นหาในแอป</b> เครื่องที่เป็น<span class="nb">จอหลัก</span>ต้องติดตั้ง YouTube API Key ของคุณเองหนึ่งครั้ง ขอได้ฟรีจาก Google แอปมีขั้นตอนบอกให้ ถ้ายังไม่มี กดข้ามแล้ววางลิงก์ YouTube แทนได้</p>
     </section>
   </main>
