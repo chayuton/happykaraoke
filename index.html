@@ -1,0 +1,237 @@
+<!doctype html>
+<!-- หน้าแรกของ https://chayuton.github.io/happykaraoke/ อยู่ใน branch gh-pages แยกจากตัวแอป
+     ตัวแอปอยู่ใน branch main และรันบน Vercel เพราะ GitHub Pages รันระบบหลังบ้านไม่ได้
+     vercel.json ใน branch นี้มีไว้บอก Vercel ว่าไม่ต้อง deploy -->
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Happykaraoke เว็บคาราโอเกะจาก YouTube</title>
+  <meta name="description" content="เว็บคาราโอเกะสำหรับที่บ้านและงานส่วนตัว จอหลักเล่นวิดีโอจาก YouTube แขกสแกน QR Code แล้วเลือกเพลงจากมือถือตัวเอง">
+  <meta name="theme-color" content="#1d2ac9">
+  <link rel="canonical" href="https://chayuton.github.io/happykaraoke/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:url" content="https://chayuton.github.io/happykaraoke/">
+  <meta property="og:title" content="Happykaraoke เว็บคาราโอเกะจาก YouTube">
+  <meta property="og:description" content="แขกสแกน QR Code แล้วเลือกเพลงจากมือถือตัวเอง ไม่ต้องลงแอป">
+  <meta property="og:image" content="https://chayuton.github.io/happykaraoke/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg">
+  <link rel="preload" href="fonts/mitr-thai.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: Mitr; font-weight: 600; font-display: swap; src: url(fonts/mitr-thai.woff2) format('woff2'); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+    @font-face { font-family: Mitr; font-weight: 600; font-display: swap; src: url(fonts/mitr-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: Looped; font-weight: 400; font-display: swap; src: url(fonts/looped-thai-400.woff2) format('woff2'); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+    @font-face { font-family: Looped; font-weight: 400; font-display: swap; src: url(fonts/looped-latin-400.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: Looped; font-weight: 600; font-display: swap; src: url(fonts/looped-thai-600.woff2) format('woff2'); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+    @font-face { font-family: Looped; font-weight: 600; font-display: swap; src: url(fonts/looped-latin-600.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+
+    /* สีและตัวหนังสือชุดเดียวกับตัวแอป */
+    :root {
+      color-scheme: dark;
+      --screen: #1d2ac9; --panel: #141c96; --deep: #0a0f5e; --mist: #ccd1ff; --line: rgba(255, 255, 255, .2);
+      --pink: #d6117a; --green: #0a7a3c; --purple: #7a2fd6;
+      --phone: min(23rem, 38vw);
+      --head: Mitr, 'Noto Sans Thai', sans-serif;
+      --text: Looped, 'Noto Sans Thai Looped', 'Noto Sans Thai', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    html { font-size: clamp(16px, 1.12vw, 42px); -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--panel); color: #fff; font: 400 1rem/1.7 var(--text); }
+    h1, h2, h3, p, ol, ul { margin: 0; padding: 0; font-weight: inherit; }
+    ol, ul { list-style: none; }
+    b { font-weight: 600; }
+    .nb { white-space: nowrap; } /* คำที่เบราว์เซอร์ชอบตัดขึ้นบรรทัดใหม่กลางคำ */
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 4px; }
+
+    /* เนื้อร้อง: ชั้นล่างขาวขอบน้ำเงิน ชั้นบนเป็นสีคนร้องขอบขาว ปาดจากซ้ายไปขวา */
+    .lyric { --rim: var(--deep); position: relative; display: inline-block; padding: .1em .12em; overflow: hidden; white-space: nowrap; font: 600 1em/1.5 var(--head); color: #fff; }
+    .sing::after {
+      --rim: #fff; position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: inherit; color: var(--c);
+      content: attr(data-text); content: attr(data-text) / "";
+    }
+    .lyric, .sing::after {
+      text-shadow:
+        .07em 0 var(--rim), .065em .027em var(--rim), .05em .05em var(--rim), .027em .065em var(--rim),
+        0 .07em var(--rim), -.027em .065em var(--rim), -.05em .05em var(--rim), -.065em .027em var(--rim),
+        -.07em 0 var(--rim), -.065em -.027em var(--rim), -.05em -.05em var(--rim), -.027em -.065em var(--rim),
+        0 -.07em var(--rim), .027em -.065em var(--rim), .05em -.05em var(--rim), .065em -.027em var(--rim);
+    }
+
+    /* ส่วนบน */
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 5vw; padding: 0 6vw; background: var(--screen); overflow: hidden; }
+    .words { align-self: center; padding: 1.6rem 0 3rem; }
+    .brand { display: flex; align-items: center; gap: .6rem; margin-bottom: 2.4rem; font: 600 1.2rem/1 var(--head); }
+    .brand img { width: 2.2rem; height: 2.2rem; }
+    .dots { display: flex; gap: .5em; font-size: 2.3rem; }
+    .dots i { width: .62em; height: .62em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .1em var(--deep); }
+    h1 { display: grid; grid-template-columns: auto minmax(0, 1fr); justify-items: start; margin-left: -.06em; font-size: 4rem; font-size: min(5.1rem, (83vw - var(--phone)) / 8.6); } /* บรรทัดแรกยาว 8.6em ต้องไม่ล้ำรูปมือถือ */
+    h1 .b { margin-left: -.24em; }
+    h1 .c { grid-column: 1 / -1; margin: -.34em 0 0 1.3em; --c: var(--green); }
+    h1 .a, h1 .b { --c: var(--pink); }
+    .lead { max-width: 33em; margin: 1.1rem 0 1.8rem; font-size: 1.2rem; text-wrap: pretty; }
+    .open {
+      display: inline-flex; align-items: center; gap: .6em; min-height: 3.6rem; padding: .3em 1.6em .3em 1.3em; border-radius: .8rem;
+      background: #fff; color: var(--deep); font: 600 1.4rem/1.4 var(--head); text-decoration: none;
+    }
+    .open:hover { background: var(--mist); }
+    .open:focus-visible { border-radius: .8rem; }
+    .open svg { width: 1em; height: 1em; }
+    .hint { max-width: 46em; margin-top: 1rem; color: var(--mist); text-wrap: balance; }
+    .hint b { color: #fff; }
+
+    /* มือถือตัวอย่าง */
+    .phone { container-type: inline-size; align-self: end; width: var(--phone); height: 37rem; margin-top: 2.6rem; border: .7rem solid #070a35; border-bottom: 0; border-radius: 2.6rem 2.6rem 0 0; overflow: hidden; background: var(--panel); }
+    .stage { padding: 1.1rem 1.1rem .9rem; background: var(--screen); }
+    .stage p { display: flex; align-items: center; gap: .5rem; }
+    .stage .bar { justify-content: space-between; margin-bottom: .3rem; color: var(--mist); }
+    .stage .bar b { color: #fff; font-family: var(--head); letter-spacing: .04em; }
+    .stage .now { font-size: 1.45rem; }
+    .stage .next { justify-content: flex-end; font-size: 1.08rem; }
+    .who { flex: none; padding: 0 .55em; border-radius: .35em; background: var(--c); color: #fff; font: 600 .9rem/1.75 var(--head); }
+    .songs { padding: 1.1rem; }
+    .box { display: grid; grid-template-columns: minmax(0, 1fr) 2.9rem; gap: .5rem; margin-bottom: .5rem; }
+    .box span { height: 2.9rem; padding: .55rem .9rem; border-radius: .6rem; background: #fff; color: #11153f; line-height: 1.8rem; }
+    .box span + span { display: grid; place-items: center; padding: 0; }
+    .box svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: var(--deep); stroke-width: 2.4; stroke-linecap: round; }
+    .songs li { display: grid; grid-template-columns: 4.9rem minmax(0, 1fr) 5rem; gap: .8rem; align-items: center; padding: .75rem 0; border-top: 1px solid var(--line); }
+    .songs li:first-child { border-top: 0; }
+    .songs b { display: block; line-height: 1.45; text-wrap: balance; }
+    @container (max-width: 330px) {
+      .stage .now { font-size: 1.2rem; }
+      .songs li { grid-template-columns: 3.4rem minmax(0, 1fr) 4.4rem; gap: .6rem; }
+    }
+    .songs small { color: var(--mist); font-size: .85rem; line-height: 1.4; }
+    .thumb { display: block; width: 100%; border-radius: .4rem; }
+    .add { position: relative; display: grid; place-items: center; height: 2.7rem; border-radius: .6rem; overflow: hidden; background: #fff; color: var(--deep); font: 600 1rem/1 var(--head); }
+    .add::before { content: ''; position: absolute; top: -1px; right: -1px; bottom: -1px; left: 0; background: var(--pink); transform: scaleX(0); transform-origin: left; }
+    .add span { position: relative; grid-area: 1 / 1; }
+    .add .in { color: #fff; visibility: hidden; }
+
+    /* วิธีใช้ */
+    .how { padding: 3rem 6vw 2.4rem; }
+    h2 { font: 600 1.5rem/1.5 var(--head); }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 3vw; margin: 1.2rem 0 1.4rem; padding-bottom: 2.4rem; border-bottom: 1px solid var(--line); counter-reset: s; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 2.4rem 1fr; gap: 0 .9rem; align-items: start; }
+    .steps li::before { content: counter(s); border-radius: 50%; background: #fff; color: var(--deep); font: 600 1.2rem/2.4rem var(--head); text-align: center; }
+    h3 { font: 600 1.2rem/2.4rem var(--head); }
+    .steps p { grid-column: 2; color: var(--mist); text-wrap: pretty; }
+    .key { max-width: 56em; color: var(--mist); text-wrap: pretty; }
+    .key b { color: #fff; }
+    footer { padding: 0 6vw 2.4rem; color: var(--mist); font-size: .94rem; }
+
+    /* ภาพนิ่งเมื่อไม่ใช้ภาพเคลื่อนไหว: ร้องบรรทัดแรกจบ และเพิ่มเพลงแรกแล้ว */
+    h1 .c::after { clip-path: inset(0 100% 0 0); }
+    .add.one::before { transform: none; }
+    .add.one .in { visibility: visible; }
+    .add.one .out { visibility: hidden; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .dots i { animation: count 9s step-end infinite; }
+      .dots i:nth-child(1) { animation-delay: .3s; } .dots i:nth-child(2) { animation-delay: .6s; }
+      .dots i:nth-child(3) { animation-delay: .9s; } .dots i:nth-child(4) { animation-delay: 1.2s; }
+      h1 .a::after { animation: sing-a 9s linear infinite; }
+      h1 .b::after { animation: sing-b 9s linear infinite; }
+      h1 .c::after { animation: sing-c 9s linear infinite; }
+      .add.one::before { animation: fill-one 9s infinite; } .add.two::before { animation: fill-two 9s infinite; }
+      .add.one .in { animation: in-one 9s step-end infinite; } .add.two .in { animation: in-two 9s step-end infinite; }
+      .add.one .out { animation: out-one 9s step-end infinite; } .add.two .out { animation: out-two 9s step-end infinite; }
+    }
+    @keyframes count { 0% { opacity: .18; } 88% { opacity: 1; } }
+    @keyframes sing-a { 0%, 15% { clip-path: inset(0 100% 0 0); } 27%, 94% { clip-path: inset(0); } 96%, 100% { clip-path: inset(0 100% 0 0); } }
+    @keyframes sing-b { 0%, 27% { clip-path: inset(0 100% 0 0); } 39%, 94% { clip-path: inset(0); } 96%, 100% { clip-path: inset(0 100% 0 0); } }
+    @keyframes sing-c { 0%, 48% { clip-path: inset(0 100% 0 0); } 66%, 94% { clip-path: inset(0); } 96%, 100% { clip-path: inset(0 100% 0 0); } }
+    @keyframes fill-one { 0%, 42% { transform: scaleX(0); } 46%, 95% { transform: none; } 97%, 100% { transform: scaleX(0); } }
+    @keyframes fill-two { 0%, 72% { transform: scaleX(0); } 76%, 95% { transform: none; } 97%, 100% { transform: scaleX(0); } }
+    @keyframes in-one { 0% { visibility: hidden; } 44% { visibility: visible; } 96% { visibility: hidden; } }
+    @keyframes in-two { 0% { visibility: hidden; } 74% { visibility: visible; } 96% { visibility: hidden; } }
+    @keyframes out-one { 0% { visibility: visible; } 44% { visibility: hidden; } 96% { visibility: visible; } }
+    @keyframes out-two { 0% { visibility: visible; } 74% { visibility: hidden; } 96% { visibility: visible; } }
+
+    @media (max-width: 640px), (orientation: portrait) {
+      html { font-size: clamp(16px, 2vw, 22px); }
+      .hero { grid-template-columns: minmax(0, 1fr); padding: 0 20px; }
+      .words { padding: 1.2rem 0 0; }
+      .brand { margin-bottom: 1.8rem; }
+      .dots { font-size: 1.7rem; }
+      h1 { grid-template-columns: minmax(0, 1fr); font-size: min(13.6vw, 6rem); }
+      h1 .b { margin: -.34em 0 0 .55em; }
+      h1 .c { margin-left: 1.1em; }
+      .lead { font-size: 1.1rem; margin-top: .9rem; }
+      .open { width: min(100%, 24rem); justify-content: center; }
+      .phone { justify-self: center; width: 100%; max-width: 23rem; height: 25rem; }
+      .how { padding: 2.4rem 20px 1.8rem; }
+      .steps { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+      footer { padding: 0 20px 2rem; }
+    }
+    /* จอแนวนอนที่เตี้ย เช่น มือถือตะแคงและทีวีบางรุ่น ให้เห็นปุ่มโดยไม่ต้องเลื่อน */
+    @media (max-height: 560px) and (min-width: 641px) and (orientation: landscape) {
+      .words { align-self: start; padding: .9rem 0 1.6rem; }
+      .brand { margin-bottom: .9rem; }
+      .dots { font-size: 1.5rem; }
+      .lead { margin: .5rem 0 1rem; font-size: 1rem; }
+      .open { min-height: 3.2rem; }
+      .hint { margin-top: .7rem; }
+      .phone { height: 30rem; margin-top: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="words">
+        <p class="brand"><img src="icon.svg" alt="">Happykaraoke</p>
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <h1>
+          <span class="lyric sing a" data-text="เลือกเพลง">เลือกเพลง</span>
+          <span class="lyric sing b" data-text="จากมือถือ">จากมือถือ</span>
+          <span class="lyric sing c" data-text="แล้วร้องเลย">แล้วร้องเลย</span>
+        </h1>
+        <p class="lead">เว็บคาราโอเกะสำหรับที่บ้านและ<span class="nb">งานส่วนตัว</span> <span class="nb">จอหลัก</span>เล่นวิดีโอจาก YouTube ส่วนแขกสแกน QR Code แล้วเพิ่มเพลงเข้าคิวจาก<span class="nb">มือถือตัวเอง</span> <span class="nb">ไม่ต้องลงแอป</span></p>
+        <a class="open" href="https://happykaraoke.vercel.app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17L20.5 12z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>เปิดแอป</a>
+        <p class="hint">เปิดบนเครื่องที่จะใช้เป็น<span class="nb">จอหลัก</span> ถ้าเป็นทีวี พิมพ์ <b>happykaraoke.vercel.app</b> ในเบราว์เซอร์</p>
+      </div>
+
+      <div class="phone" role="img" aria-label="ตัวอย่างหน้าจอมือถือของแขก กดเพิ่มแล้วปุ่มบอกว่าเพลงอยู่คิวที่เท่าไร">
+        <div class="stage" aria-hidden="true">
+          <p class="bar"><span>ห้อง <b>K7MP2</b></span><span class="who" style="--c:var(--pink)">ฝน</span></p>
+          <p class="now"><span class="who" style="--c:var(--green)">พ่อ</span><span class="lyric">เพลงโปรดของพ่อ</span></p>
+          <p class="next"><span class="lyric">เพลงคู่ของเรา</span><span class="who" style="--c:var(--purple)">ป้าแจ๋ว</span></p>
+        </div>
+        <div class="songs" aria-hidden="true">
+          <p class="box"><span>เพลงปาร์ตี้</span><span><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></span></p>
+          <ul>
+            <li><svg class="thumb" viewBox="0 0 96 54" style="--sky:#20516b;--sun:#f3c55d;--hill:#7d8f5f"><use href="#scene"/></svg><div><b>เพลงเต้นของแก๊ง</b><small>3:48</small></div><div class="add one"><span class="out">เพิ่ม</span><span class="in">คิวที่ 2</span></div></li>
+            <li><svg class="thumb" viewBox="0 0 96 54" style="--sky:#3f3672;--sun:#c9cdf6;--hill:#6f6bb0"><use href="#scene"/></svg><div><b>เพลงที่ทุกคนร้องได้</b><small>4:12</small></div><div class="add two"><span class="out">เพิ่ม</span><span class="in">คิวที่ 3</span></div></li>
+            <li><svg class="thumb" viewBox="0 0 96 54" style="--sky:#7a3417;--sun:#ffc27a;--hill:#b9763f"><use href="#scene"/></svg><div><b>เพลงช้าก่อนกลับบ้าน</b><small>5:03</small></div><div class="add"><span>เพิ่ม</span></div></li>
+            <li><svg class="thumb" viewBox="0 0 96 54" style="--sky:#123553;--sun:#a5dbd4;--hill:#4c8796"><use href="#scene"/></svg><div><b>เพลงแรกของคืนนี้</b><small>3:21</small></div><div class="add"><span>เพิ่ม</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" aria-labelledby="how">
+      <h2 id="how">วิธีใช้</h2>
+      <ol class="steps">
+        <li><h3>เปิดจอหลัก</h3><p>เปิดแอปบนทีวี คอมพิวเตอร์ หรือแท็บเล็ต จะเห็น QR Code ของห้อง</p></li>
+        <li><h3>สแกนแล้วเลือกเพลง</h3><p>แขกใช้กล้อง<span class="nb">มือถือ</span>สแกน <span class="nb">ใส่ชื่อ</span> แล้วกดเพิ่ม เพลงเข้าคิวบนจอทันที</p></li>
+        <li><h3>ร้องตามคิว</h3><p>เพลงเล่นต่อกันเอง และขึ้นชื่อคนร้องให้เตรียมตัวก่อนเริ่ม</p></li>
+      </ol>
+      <p class="key"><b>อยากพิมพ์ชื่อเพลงค้นหาในแอป</b> เครื่องที่เป็น<span class="nb">จอหลัก</span>ต้องติดตั้ง YouTube API Key ของคุณเองหนึ่งครั้ง ขอได้ฟรีจาก Google แอปมีขั้นตอนบอกให้ ถ้ายังไม่มี กดข้ามแล้ววางลิงก์ YouTube แทนได้</p>
+    </section>
+  </main>
+  <footer><a href="https://github.com/chayuton/happykaraoke">ดูโค้ดบน GitHub</a></footer>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="scene" viewBox="0 0 96 54">
+      <path fill="var(--sky)" d="M0 0h96v54H0z"/><circle cx="30" cy="21" r="9" fill="var(--sun)"/>
+      <path fill="var(--hill)" d="M0 36c18-9 34-5 50 0s30 4 46-3v21H0z"/>
+      <path stroke="#fff" stroke-width="3.4" stroke-linecap="round" d="M14 41h44M38 48h44"/>
+    </symbol>
+  </svg>
+</body>
+</html>
