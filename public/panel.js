@@ -34,6 +34,12 @@ export function createPanel(root, { room, singer, phoneLink, onTv = false, extra
         <select name="gap"><option value="0">ไม่พัก</option><option value="5">5 วินาที</option><option value="10">10 วินาที</option><option value="20">20 วินาที</option></select></label>
     </section>
     ${extra}
+    <section data-part="gate" hidden>
+      <h2>ใครเปิดห้องบนเว็บนี้ได้</h2>
+      <p class="borrowed">ห้องนี้เปิดโดยไม่ได้ใส่รหัส ใช้ได้จนกว่าเจ้าของเว็บจะปิด</p>
+      <p>เจ้าของเว็บเปลี่ยนรหัสเปิดห้อง หรือเปิดให้ทุกคนใช้ชั่วคราวได้</p>
+      <div class="row"><a class="btn" href="/owner" target="_blank" rel="noopener">ตั้งค่ารหัสเปิดห้อง ${icon('out')}</a></div>
+    </section>
     <section>
       <h2>ห้องนี้</h2>
       <div class="row">
@@ -56,6 +62,8 @@ export function createPanel(root, { room, singer, phoneLink, onTv = false, extra
       || '<li style="border:0;display:block" class="small">ยังไม่มี ตั้งชื่อด้านล่างเพื่อบันทึกคิวตอนนี้เก็บไว้เปิดครั้งหน้า</li>');
     for (const name of ['fair', 'guestSkip']) root.querySelector(`[name=${name}]`).checked = state.settings[name];
     $('[name=gap]', root).value = state.settings.gap;
+    $('[data-part=gate]', root).hidden = !state.coded;
+    $('.borrowed', root).hidden = !state.borrowed;
   }
 
   async function run(button, work) {

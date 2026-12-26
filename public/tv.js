@@ -6,11 +6,12 @@
 //   playing กำลังเล่นวิดีโอ
 
 import {
-  $, Room, clock, colorOf, esc, getInfo, icon, lyric, memory, openRoom, paint, qrSvg, sleep, toast, width,
+  $, Room, clock, colorOf, esc, getInfo, icon, isOver, lyric, memory, openRoom, paint, qrSvg, sleep, toast, width,
 } from './shared.js';
 import { createPicker } from './picker.js';
 import { createPanel } from './panel.js';
 import { createSetup } from './setup.js';
+import { withCode } from './lock.js';
 
 const { body } = document;
 let room;
@@ -25,6 +26,7 @@ let countdown;
 let settle;
 let lastNews = Date.now(); // ครั้งล่าสุดที่มีความเคลื่อนไหว
 let lastVersion = 0;
+let over = false; // ห้องนี้ใช้ต่อไม่ได้แล้ว รอเพลงบนจอจบก่อนค่อยโหลดหน้าใหม่
 
 // ---------- YouTube ----------
 
@@ -180,10 +182,12 @@ async function advance(failed) {
   const qid = shown;
   stop();
   while (qid && shown === qid) {
+    if (over) return location.reload();
     try {
       await room.act('next', { qid, failed });
       return;
     } catch (e) {
+      if (isOver(e)) return location.reload();
       toast(e.message);
       await sleep(3000);
     }
@@ -233,7 +237,7 @@ async function resume() {
   try {
     await room.wake();
   } catch (e) {
-    if (e.code === 'gone') return location.reload();
+    if (isOver(e)) return location.reload();
     return toast(e.message);
   }
   lastNews = Date.now();
@@ -418,10 +422,11 @@ async function enter() {
       await room.refresh();
       if (room.state.host) return;
     } catch (e) {
+      if (e.code === 'closed') return withCode($('#setup'), code => room.act('keep', { code }), 'closed');
       if (e.code !== 'gone') throw e;
     }
   }
-  const fresh = await openRoom();
+  const fresh = await withCode($('#setup'), openRoom);
   memory.set('room', fresh);
   room = new Room(fresh);
   await room.refresh();
@@ -455,7 +460,7 @@ async function start() {
   room.watch(onState);
   room.follow({
     onLink: ok => toast(ok ? 'กลับมาเชื่อมต่อแล้ว' : 'การเชื่อมต่อหลุด กำลังต่อใหม่'),
-    onGone: () => location.reload(),
+    onGone() { if (body.dataset.phase === 'playing') over = true; else location.reload(); },
   });
 }
 start();

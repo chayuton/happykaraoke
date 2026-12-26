@@ -1,7 +1,7 @@
 // ติดตั้ง YouTube API Key: ฟอร์มวาง Key ขั้นตอนขอ Key และส่วน Key ในหน้าจัดการ
 // Key ถูกส่งไปเก็บที่เซิร์ฟเวอร์ หลังจากนั้นหน้าจอเจ้าของห้องเห็นแค่ 4 ตัวท้าย
 
-import { $, esc, icon, paint, qrSvg, toast } from './shared.js';
+import { $, esc, icon, paint, qrSvg, secretForm, toast } from './shared.js';
 
 const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
 
@@ -18,26 +18,29 @@ export const QUOTA_NOTE = 'โควตานับตามโปรเจก�
 
 // phoneLink มีเฉพาะบนจอทีวี ใช้สร้าง QR Code ให้เจ้าของห้องไปวาง Key จากมือถือ
 export function createKeyForm(root, { room, phoneLink, onDone }) {
-  root.innerHTML = `
-    <form class="keyform">
-      <label class="field">วาง API Key ที่นี่
-        <input type="text" class="masked" name="ytKey" placeholder="มักขึ้นต้นด้วย AIza" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-      <label class="tick"><input type="checkbox" name="show"> แสดง Key ที่พิมพ์</label>
-      <p class="problem" role="alert" hidden></p>
-      <div class="row">
-        <button class="btn main">ตรวจและติดตั้ง</button>
-        ${phoneLink ? '<button type="button" class="btn fromphone" data-qr>วาง Key จากมือถือแทน</button>' : ''}
-      </div>
-      ${phoneLink ? `<figure class="qr fromphone" data-private hidden><div class="code"></div>
-        <figcaption>สแกนด้วยมือถือของคุณ แล้ววาง Key ในหน้าที่เปิดขึ้นมา อย่าให้แขกสแกนอันนี้</figcaption></figure>` : ''}
-    </form>`;
+  const { form, reset: clear, focus } = secretForm(root, {
+    name: 'ytKey',
+    label: 'วาง API Key ที่นี่',
+    placeholder: 'มักขึ้นต้นด้วย AIza',
+    show: 'แสดง Key ที่พิมพ์',
+    button: 'ตรวจและติดตั้ง',
+    busy: 'กำลังตรวจกับ Google',
+    empty: 'วาง Key ในช่องก่อน แล้วค่อยกดปุ่มนี้',
+    async send(text) {
+      // เผื่อคัดลอกมาทั้งบรรทัด หยิบเฉพาะตัว Key
+      await room.act('settings', { ytKey: text.match(/AIza[\w-]{30,}/)?.[0] || text.replace(/\s+/g, '') });
+      reset();
+      toast('ติดตั้งแล้ว พิมพ์ชื่อเพลงค้นหาได้เลย');
+      onDone?.();
+    },
+  });
 
-  const form = $('form', root);
-  const input = $('[name=ytKey]', form);
-  const save = $('.btn.main', form);
-  const problem = $('.problem', form);
+  if (phoneLink) {
+    $('.row', form).insertAdjacentHTML('beforeend', '<button type="button" class="btn fromphone" data-qr>วาง Key จากมือถือแทน</button>');
+    form.insertAdjacentHTML('beforeend', `<figure class="qr fromphone" data-private hidden><div class="code"></div>
+      <figcaption>สแกนด้วยมือถือของคุณ แล้ววาง Key ในหน้าที่เปิดขึ้นมา อย่าให้แขกสแกนอันนี้</figcaption></figure>`);
+  }
   const figure = $('.qr', form);
-  const say = message => { problem.textContent = message; problem.hidden = !message; };
 
   function showQr(on) {
     if (!figure) return;
@@ -46,38 +49,13 @@ export function createKeyForm(root, { room, phoneLink, onDone }) {
     if (on) figure.scrollIntoView({ block: 'nearest' }); // จอเตี้ยอาจตัด QR Code ขาด
     $('[data-qr]', form).textContent = on ? 'ซ่อน QR Code' : 'วาง Key จากมือถือแทน';
   }
-
   function reset() {
-    form.reset();
-    input.classList.add('masked');
-    say('');
+    clear();
     showQr(false);
   }
-
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    // เผื่อคัดลอกมาทั้งบรรทัด หยิบเฉพาะตัว Key
-    const key = input.value.match(/AIza[\w-]{30,}/)?.[0] || input.value.replace(/\s+/g, '');
-    if (!key) { say('วาง Key ในช่องก่อน แล้วค่อยกดปุ่มนี้'); return input.focus(); }
-    say('');
-    save.disabled = true;
-    save.textContent = 'กำลังตรวจกับ Google';
-    try {
-      await room.act('settings', { ytKey: key });
-      reset();
-      toast('ติดตั้งแล้ว พิมพ์ชื่อเพลงค้นหาได้เลย');
-      onDone?.();
-    } catch (err) {
-      say(err.message);
-    }
-    save.disabled = false;
-    save.textContent = 'ตรวจและติดตั้ง';
-  });
-  input.addEventListener('input', () => say(''));
-  $('[name=show]', form).addEventListener('change', e => input.classList.toggle('masked', !e.target.checked));
   $('[data-qr]', form)?.addEventListener('click', () => showQr(figure.hidden));
 
-  return { reset, focus: () => input.focus({ preventScroll: true }) };
+  return { reset, focus };
 }
 
 // ส่วน Key ในหน้าจัดการ: ติดตั้งแล้วเห็นสถานะกับจำนวนที่ใช้ กด "เปลี่ยน Key" ถึงจะเห็นฟอร์ม

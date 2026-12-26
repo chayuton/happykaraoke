@@ -3,7 +3,7 @@
 import { $ } from './shared.js';
 import { KEY_STEPS, QUOTA_NOTE, createKeyForm } from './keybox.js';
 
-const title = (text, line) => `<span class="lyric ${line}" data-text="${text}">${text}</span>`;
+export const title = (text, line) => `<span class="lyric ${line}" data-text="${text}">${text}</span>`;
 
 export function createSetup(root, { room, online, phoneLink, onSkip }) {
   root.innerHTML = `

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2ac9">
+  <meta name="robots" content="noindex">
+  <title>รหัสเปิดห้อง ร้องเลย คาราโอเกะ</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/owner.css">
+</head>
+<body>
+  <main>
+    <section id="ask" hidden>
+      <h1>รหัสเปิดห้อง</h1>
+      <p>หน้านี้สำหรับเจ้าของเว็บ ใส่รหัสครั้งเดียว เครื่องนี้จะจำไว้</p>
+      <div class="host"></div>
+      <p class="fine">ลืมรหัส ตั้งค่า ROOM_CODE ใหม่ใน Vercel ที่ Settings &gt; Environment Variables แล้วกด Redeploy รหัสเดิมจะเลิกใช้ทันที</p>
+    </section>
+
+    <section id="own" hidden>
+      <h1>ใครเปิดห้องได้</h1>
+      <div role="status">
+        <p id="who"><span class="lyric"></span></p>
+        <p id="until"></p>
+      </div>
+      <label class="switch"><span>ให้ทุกคนเปิดห้องได้ชั่วคราว</span><input type="checkbox" name="open"><small>ปิดเองใน 24 ชั่วโมง เผื่อลืม</small></label>
+    </section>
+
+    <section id="change" hidden>
+      <h2></h2>
+      <p></p>
+      <div class="host"></div>
+    </section>
+
+    <section id="none" hidden>
+      <h1>ยังไม่ได้ตั้งรหัส</h1>
+      <p>ตอนนี้ใครรู้ที่อยู่เว็บก็เปิดห้องได้ ถ้าอยากให้ใส่รหัสก่อน เพิ่มตัวแปร ROOM_CODE ใน Vercel ที่ Settings &gt; Environment Variables แล้วกด Redeploy</p>
+    </section>
+
+    <p id="go" hidden><a class="btn" href="/">เปิดจอหลักบนเครื่องนี้</a></p>
+  </main>
+
+  <noscript>หน้านี้ต้องเปิดใช้ JavaScript</noscript>
+  <script type="module" src="/owner.js"></script>
+</body>
+</html>

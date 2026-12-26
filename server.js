@@ -35,6 +35,7 @@ function lanUrls() {
 const app = createApp({
   store: openStore(join(HERE, 'data', 'rooms.json')),
   info: () => ({ urls: process.env.PUBLIC_URL ? [process.env.PUBLIC_URL] : lanUrls(), online: !!process.env.PUBLIC_URL }),
+  roomCode: process.env.ROOM_CODE, // บนคอมที่บ้านไม่ต้องตั้ง ใครอยู่ใน Wi-Fi เดียวกันก็เปิดห้องได้
 });
 
 async function serveFile(req, res) {
@@ -45,6 +46,7 @@ async function serveFile(req, res) {
     path = '/404';
   }
   if (path === '/') path = '/index.html';
+  if (path === '/owner') path = '/owner.html';
   if (/^\/[2-9a-hj-np-z]{5}$/i.test(path)) path = '/phone.html'; // ลิงก์จาก QR Code เช่น /K7MP2
   const file = normalize(join(PUBLIC, path));
   try {

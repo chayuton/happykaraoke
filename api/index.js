@@ -11,6 +11,7 @@ const site = process.env.VERCEL_ENV === 'production'
 const app = ready && createApp({
   store: blobStore(),
   info: () => ({ urls: site ? [`https://${site}`] : [], online: true }),
+  roomCode: process.env.ROOM_CODE,
 });
 
 export default function handler(req, res) {
