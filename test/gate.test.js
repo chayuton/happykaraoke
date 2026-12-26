@@ -55,6 +55,7 @@ test('ไม่ได้ตั้งรหัส เช่นบนคอมท�
     assert.equal(room.status, 200);
     const state = await site.look(room);
     assert.equal('coded' in state || 'borrowed' in state, false);
+    assert.equal((await site.call('/info')).coded, false);
     refused(await site.gate('look'), 404, 'nocode');
   }
 });
@@ -62,6 +63,7 @@ test('ไม่ได้ตั้งรหัส เช่นบนคอมท�
 test('ไม่มีรหัสหรือรหัสผิด เปิดห้องไม่ได้และไม่มีอะไรถูกบันทึก', async () => {
   const { store, saved } = spy();
   const site = await open({ store });
+  assert.equal((await site.call('/info')).coded, true);
   for (const code of [undefined, null, '', 'maitong89', {}, ['maitong88', 'x']]) refused(await site.room(code), 403, 'locked');
   assert.deepEqual(saved, []);
   assert.equal((await site.room(CODE)).status, 200);

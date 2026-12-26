@@ -5,7 +5,7 @@ import { $, forgetCode, memory, secretForm } from './shared.js';
 import { title } from './setup.js';
 
 const ABOUT = {
-  new: 'เปิดห้องบนเว็บนี้ต้องใช้รหัสจากเจ้าของเว็บ ใส่ครั้งเดียว เครื่องนี้จะจำไว้',
+  new: 'เปิดห้องบนเว็บนี้ต้องใช้รหัสจากเจ้าของเว็บ ใส่ครั้งเดียว <span class="nb">เครื่องนี้จะจำไว้</span>',
   closed: 'เจ้าของเว็บปิดให้คนอื่นใช้แล้ว คิวกับเพลย์ลิสต์ของห้องนี้ยังอยู่ครบ ใส่รหัสเปิดห้องเพื่อใช้ต่อ',
 };
 
@@ -29,10 +29,10 @@ export async function withCode(root, job, why = 'new') {
     </div>
     <div class="how">
       <h2>ไม่มีรหัสก็ร้องได้</h2>
-      <p><b>มาร้องกับเพื่อน</b><br>สแกน QR Code บนจอของเพื่อนด้วยมือถือ แล้วเพิ่มเพลงได้เลย ไม่ต้องใช้รหัส</p>
-      <p><b>ยืมใช้เว็บนี้</b><br>ขอให้เจ้าของเว็บเปิดให้ทุกคนใช้ชั่วคราว แล้วกดลองอีกครั้ง</p>
+      <p><b>มาร้องกับเพื่อน</b><br>สแกน QR Code บนจอของเพื่อนด้วยมือถือ แล้วเพิ่มเพลงได้เลย <span class="nb">ไม่ต้องใช้รหัส</span></p>
+      <p><b>ยืมใช้เว็บนี้</b><br>ขอให้เจ้าของเว็บเปิดให้ทุกคนใช้ชั่วคราว <span class="nb">แล้วกดลองอีกครั้ง</span></p>
       <div class="row"><button type="button" class="btn">ลองอีกครั้ง</button></div>
-      <p><b>เปิดเองที่บ้าน</b><br>ติดตั้งแอปนี้บนคอมพิวเตอร์ของคุณได้ฟรี <a href="https://github.com/chayuton/happykaraoke#readme" target="_blank" rel="noopener">ดูวิธีใน GitHub</a></p>
+      <p><b>เปิดเองที่บ้าน</b><br>ติดตั้งแอปนี้บนคอมพิวเตอร์ของคุณได้ฟรี <a class="nb" href="https://github.com/chayuton/happykaraoke#readme" target="_blank" rel="noopener">ดูวิธีใน GitHub</a></p>
     </div>`;
   $('.how .btn', root).addEventListener('click', () => location.reload());
 

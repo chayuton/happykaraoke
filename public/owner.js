@@ -1,7 +1,7 @@
 // หน้า /owner: เจ้าของเว็บเลือกว่าใครเปิดห้องได้ และเปลี่ยนรหัสเปิดห้อง
 // ลิงก์แบบ /owner#code=... ใส่รหัสให้เลย ใช้ตอนตั้งรหัสครั้งแรก
 
-import { $, askGate, forgetCode, lyric, memory, secretForm, sleep, toast } from './shared.js';
+import { $, askGate, forgetCode, getInfo, lyric, memory, secretForm, sleep, toast } from './shared.js';
 
 const everyone = $('[name=open]');
 let code = '';
@@ -42,7 +42,7 @@ function draw({ openUntil, first }) {
   $('#change').classList.toggle('first', first);
   $('#change h2').textContent = first ? 'ตั้งรหัสของคุณเอง' : 'เปลี่ยนรหัส';
   $('#change p').textContent = first
-    ? 'ตอนนี้ยังใช้รหัสแรกที่ตั้งไว้ใน Vercel ตั้งรหัสที่จำง่าย ไว้ใส่ตอนเปิดจอหลักบนเครื่องใหม่'
+    ? 'ตอนนี้ยังใช้รหัสแรกที่ตั้งไว้ใน Vercel เปลี่ยนเป็นรหัสที่คุณจำได้แต่คนอื่นเดายาก ไว้ใส่ตอนเปิดจอหลักบนเครื่องใหม่'
     : 'เครื่องที่เปิดห้องไว้แล้วไม่ต้องใส่ใหม่ รหัสเดิมจะใช้เปิดห้องไม่ได้อีก';
 }
 
@@ -92,14 +92,14 @@ everyone.addEventListener('change', async () => {
 });
 
 async function enter() {
+  if (!(await getInfo()).coded) return show('none');
   const saved = memory.get('code');
   let problem = '';
-  // ลองรหัสจากลิงก์ก่อน แล้วค่อยลองรหัสที่เครื่องนี้จำไว้ ถ้าไม่มีเลยก็ถามเปล่าๆ ว่าเว็บนี้ตั้งรหัสไว้หรือเปล่า
-  for (const value of given || saved ? new Set([given, saved].filter(Boolean)) : ['']) {
+  // ลองรหัสจากลิงก์ก่อน แล้วค่อยลองรหัสที่เครื่องนี้จำไว้
+  for (const value of new Set([given, saved].filter(Boolean))) {
     try {
       return await use(value);
     } catch (e) {
-      if (e.code === 'nocode') return show('none');
       if (e.code !== 'locked' && e.code !== 'wait') throw e;
       if (e.code === 'wait') problem = e.message;
       else if (value === saved) problem = forgetCode();
