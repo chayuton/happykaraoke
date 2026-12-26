@@ -1,0 +1,18 @@
+{
+  "name": "rong-loei-karaoke",
+  "version": "1.0.0",
+  "private": true,
+  "description": "เว็บคาราโอเกะ เปิดวิดีโอจาก YouTube ขอเพลงด้วย QR Code",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "build": "node vendor.js"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-thai-looped": "6.0.0",
+    "@fontsource/mitr": "6.0.0",
+    "@vercel/blob": "3.0.1",
+    "qrcode-generator": "2.0.4"
+  }
+}

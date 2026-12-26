@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>ร้องเลย คาราโอเกะ</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/tv.css">
+</head>
+<body data-phase="idle" data-side="queue">
+  <main id="stage">
+    <div id="frame"><div id="player"></div></div>
+
+    <section id="welcome">
+      <div class="words">
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <h1>
+          <span class="lyric one" data-c="0" data-text="สแกนขอเพลง">สแกนขอเพลง</span>
+          <span class="lyric two" data-c="1" data-text="แล้วร้องเลย">แล้วร้องเลย</span>
+        </h1>
+        <p>เปิดกล้องมือถือส่อง QR Code เลือกเพลงคาราโอเกะจาก YouTube แล้วรอชื่อขึ้นจอ</p>
+        <div class="row">
+          <button class="btn main" data-do="full"><svg class="i" aria-hidden="true"><use href="/icons.svg#full"/></svg><span class="full-label">เปิดเต็มจอ</span></button>
+          <button class="btn" data-tab="add"><svg class="i" aria-hidden="true"><use href="/icons.svg#plus"/></svg>เพิ่มเพลงจากเครื่องนี้</button>
+          <button class="btn" data-tab="manage"><svg class="i" aria-hidden="true"><use href="/icons.svg#tune"/></svg>จัดการห้อง</button>
+        </div>
+      </div>
+      <figure class="qr"><div class="code"></div><figcaption><a target="_blank" rel="noopener"></a></figcaption></figure>
+    </section>
+
+    <section id="card" aria-live="polite">
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="one"><span class="lyric" id="card-one"></span></p>
+      <p class="two"><span class="lyric" id="card-two"></span></p>
+      <p id="card-note"></p>
+      <div class="row">
+        <button class="btn main" data-do="begin">เริ่มเพลง</button>
+        <button class="btn" data-do="skip">ข้ามเพลงนี้</button>
+      </div>
+    </section>
+  </main>
+
+  <footer id="strip">
+    <div class="line">
+      <span class="who" id="now-who"></span>
+      <span class="lyric" id="now-title"></span>
+      <div class="controls">
+        <button class="btn icon" data-do="toggle" aria-label="หยุดหรือเล่นต่อ"><svg class="i" aria-hidden="true"><use href="/icons.svg#pause"/></svg></button>
+        <button class="btn icon" data-do="restart" aria-label="ร้องใหม่ตั้งแต่ต้น" title="ร้องใหม่ตั้งแต่ต้น"><svg class="i" aria-hidden="true"><use href="/icons.svg#restart"/></svg></button>
+        <button class="btn icon" data-do="skip" aria-label="ข้ามเพลง" title="ข้ามเพลง"><svg class="i" aria-hidden="true"><use href="/icons.svg#skip"/></svg></button>
+        <button class="btn icon" data-do="full" aria-label="เปิดหรือปิดเต็มจอ" title="เต็มจอ"><svg class="i" aria-hidden="true"><use href="/icons.svg#full"/></svg></button>
+      </div>
+    </div>
+    <div class="line after">
+      <span id="time"></span>
+      <span class="small" id="next-label">ถัดไป</span>
+      <span class="lyric" id="next-title"></span>
+      <span class="who" id="next-who"></span>
+    </div>
+  </footer>
+
+  <aside id="side">
+    <div class="pane" data-pane="queue">
+      <figure class="qr"><div class="code"></div><figcaption><b>สแกนขอเพลง</b><a target="_blank" rel="noopener"></a></figcaption></figure>
+      <h2>คิวต่อไป <small id="count"></small></h2>
+      <ol id="queue"></ol>
+    </div>
+    <div class="pane" data-pane="add" hidden>
+      <label class="singer">ชื่อคนร้อง<input type="text" id="singer" maxlength="24" autocomplete="off"></label>
+      <div id="picker"></div>
+    </div>
+    <div class="pane" data-pane="manage" hidden><div id="panel"></div></div>
+    <nav id="tabs" aria-label="แถบข้าง">
+      <button data-tab="queue"><svg class="i" aria-hidden="true"><use href="/icons.svg#queue"/></svg><span>คิว</span></button>
+      <button data-tab="add"><svg class="i" aria-hidden="true"><use href="/icons.svg#plus"/></svg><span>เพิ่มเพลง</span></button>
+      <button data-tab="manage"><svg class="i" aria-hidden="true"><use href="/icons.svg#tune"/></svg><span>จัดการ</span></button>
+    </nav>
+  </aside>
+
+  <noscript>หน้านี้ต้องเปิดใช้ JavaScript</noscript>
+  <script type="module" src="/tv.js"></script>
+</body>
+</html>

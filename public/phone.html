@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2ac9">
+  <title>ขอเพลง ร้องเลย คาราโอเกะ</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/phone.css">
+</head>
+<body data-view="wait">
+  <form id="entry">
+    <div class="pair" aria-hidden="true">
+      <p><span class="lyric" id="try-one"></span></p>
+      <p class="two"><span class="lyric" id="try-two"></span></p>
+    </div>
+    <label class="field">ชื่อที่จะขึ้นจอ
+      <input type="text" id="name" maxlength="24" placeholder="เช่น ฝน" autocomplete="nickname" enterkeyhint="go"></label>
+    <fieldset>
+      <legend>สีเนื้อร้องของคุณ</legend>
+      <div class="colors"></div>
+    </fieldset>
+    <button class="btn main">เข้าห้อง</button>
+  </form>
+
+  <div id="gone" role="alert">
+    <h1>ไม่พบห้องนี้</h1>
+    <p>ห้องอาจปิดไปแล้วหรือเปลี่ยนรหัสใหม่ เปิดกล้องแล้วสแกน QR Code บนจออีกครั้ง</p>
+  </div>
+
+  <header id="top">
+    <div class="bar"><span>ห้อง <b id="code"></b></span><button id="whoami" class="who" aria-label="เปลี่ยนชื่อหรือสี"></button></div>
+    <div id="live">
+      <p><span class="who" id="now-who"></span> <span class="lyric" id="now-title"></span></p>
+      <p class="two"><span class="lyric" id="next-title"></span> <span class="who" id="next-who"></span></p>
+    </div>
+  </header>
+
+  <main>
+    <div id="notice" role="status"></div>
+    <section data-pane="pick"><div id="picker"></div></section>
+    <section data-pane="queue"><div id="onstage"></div><h2 id="queue-title">คิวเพลง</h2><ol id="queue"></ol></section>
+    <section data-pane="manage">
+      <div id="remote">
+        <button class="btn" data-do="toggle"></button>
+        <button class="btn" data-do="restart"><svg class="i" aria-hidden="true"><use href="/icons.svg#restart"/></svg>ร้องใหม่</button>
+        <button class="btn" data-do="skip"><svg class="i" aria-hidden="true"><use href="/icons.svg#skip"/></svg>ข้ามเพลง</button>
+      </div>
+      <div id="panel"></div>
+    </section>
+  </main>
+
+  <nav id="tabs" aria-label="เมนู">
+    <button data-tab="pick"><svg class="i" aria-hidden="true"><use href="/icons.svg#search"/></svg>เลือกเพลง</button>
+    <button data-tab="queue"><svg class="i" aria-hidden="true"><use href="/icons.svg#queue"/></svg><span>คิว <span id="count"></span></span></button>
+    <button data-tab="manage" hidden><svg class="i" aria-hidden="true"><use href="/icons.svg#tune"/></svg>จัดการ</button>
+  </nav>
+
+  <noscript>หน้านี้ต้องเปิดใช้ JavaScript</noscript>
+  <script type="module" src="/phone.js"></script>
+</body>
+</html>
