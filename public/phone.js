@@ -10,7 +10,9 @@ const { body } = document;
 const id = location.pathname.slice(1).toUpperCase();
 
 // กุญแจเจ้าของห้องอยู่หลัง # จึงไม่ถูกส่งไปที่เซิร์ฟเวอร์ตอนเปิดหน้า
-const given = new URLSearchParams(location.hash.slice(1)).get('host');
+const hash = new URLSearchParams(location.hash.slice(1));
+const given = hash.get('host');
+const goKey = !!given && hash.get('go') === 'key'; // สแกนมาเพื่อวาง API Key โดยเฉพาะ
 if (given) {
   memory.set(`host.${id}`, given);
   history.replaceState(null, '', location.pathname);
@@ -20,6 +22,8 @@ const room = new Room({ id, key: given || memory.get(`host.${id}`) });
 let profile = memory.get('me');
 let dismissed = 0;
 let started = false;
+let panel;
+if (goKey && !profile) memory.set('me', profile = { name: 'เจ้าของห้อง', color: 5 });
 
 // ---------- เข้าห้อง ----------
 
@@ -83,7 +87,7 @@ function showRoom() {
 function showTab(name) {
   body.dataset.view = name;
   for (const tab of document.querySelectorAll('#tabs button')) tab.setAttribute('aria-pressed', tab.dataset.tab === name);
-  if (name === 'manage' && !$('#panel').firstChild) createPanel($('#panel'), { room, singer: () => profile });
+  if (name === 'manage' && !panel) panel = createPanel($('#panel'), { room, singer: () => profile });
   scrollTo(0, 0);
 }
 
@@ -95,6 +99,7 @@ function draw(state) {
   $('#code').textContent = state.id;
   $('#count').textContent = queue.length || '';
   $('[data-tab=manage]').hidden = !host;
+  if (!host && body.dataset.view === 'manage') showTab('pick');
   drawTop(now, queue[0]);
 
   const canSkip = now && (host || settings.guestSkip || now.mine);
@@ -136,6 +141,13 @@ setInterval(() => {
 
 // ---------- ปุ่มต่างๆ ----------
 
+function openKey() {
+  showTab('manage');
+  requestAnimationFrame(panel.openKey);
+}
+document.addEventListener('setkey', openKey);
+document.addEventListener('findsong', () => showTab('pick'));
+
 const send = (what, data) => room.act(what, data).catch(e => toast(e.message));
 const actions = {
   skip: () => send('next', { qid: room.state.now?.qid }),
@@ -163,3 +175,4 @@ room.follow({
   onGone: () => { body.dataset.view = 'gone'; },
 });
 if (profile) showRoom(); else showEntry();
+if (goKey) room.refresh().then(openKey).catch(e => toast(e.message));

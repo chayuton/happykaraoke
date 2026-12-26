@@ -99,13 +99,16 @@ body[data-phase=ready] #now-who, body[data-phase=ready] #now-title { visibility:
 #tabs button:hover { color: #fff; }
 #tabs button[aria-pressed=true] { background: var(--deep); color: #fff; }
 #tabs button:focus-visible { outline-offset: -4px; }
-.keyqr { width: 11rem; }
+.qr[data-private] { width: 12rem; margin-top: .8rem; }
+.qr[data-private] figcaption { font-size: .85rem; }
 
 /* เปิดบนจอเล็กหรือแนวตั้ง: วิดีโออยู่บน คิวอยู่ล่าง */
 @media (max-width: 820px), (orientation: portrait) {
   body, body[data-side=add], body[data-side=manage] { display: block; height: auto; min-height: 100vh; overflow: visible; }
   #stage { height: 56.25vw; }
   body[data-phase=idle] #stage { height: auto; }
+  body[data-phase=idle][data-side=add] #stage, body[data-phase=idle][data-side=manage] #stage { display: none; }
+  .fromphone { display: none; }
   body[data-phase=resting] #stage { height: 100vh; }
   body[data-phase=ready] #stage { height: auto; min-height: 56.25vw; display: grid; }
   body[data-phase=ready] #card { position: static; padding: 24px 20px; }

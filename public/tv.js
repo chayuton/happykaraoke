@@ -118,6 +118,7 @@ function onState(state) {
     stop();
     if (next) prepare(state.now); else phase('idle');
   }
+  $('#setkey').hidden = state.hasKey;
   drawQueue(state);
   drawStrip(state);
 }
@@ -284,11 +285,15 @@ function drawButtons() {
   $('[data-do=toggle] use').setAttribute('href', `/icons.svg#${paused ? 'play' : 'pause'}`);
 }
 
+const small = matchMedia('(max-width: 820px), (orientation: portrait)');
+let panel;
+
 function showTab(name) {
   body.dataset.side = name;
   for (const pane of document.querySelectorAll('.pane')) pane.hidden = pane.dataset.pane !== name;
   for (const tab of document.querySelectorAll('#tabs button')) tab.setAttribute('aria-pressed', tab.dataset.tab === name);
-  if (name === 'add') $('#picker input').focus();
+  if (name === 'add') $('#picker input').focus({ preventScroll: true });
+  if (small.matches) requestAnimationFrame(() => (name === 'queue' ? scrollTo(0, 0) : $('#side').scrollIntoView()));
 }
 
 // ไม่มีใครแตะแถบข้าง 90 วินาที ให้กลับไปโชว์ QR Code กับคิว แขกจะได้สแกนต่อ
@@ -312,16 +317,21 @@ function baseUrl() {
 
 function drawQr() {
   const link = `${baseUrl()}/${room.id}`;
-  for (const figure of document.querySelectorAll('.qr:not(.keyqr)')) {
+  for (const figure of document.querySelectorAll('.qr:not([data-private])')) {
     $('.code', figure).innerHTML = qrSvg(link);
     const a = $('a', figure);
     a.href = link;
     // ถ้าที่อยู่ยาวจนต้องขึ้นบรรทัดใหม่ ให้ตัดก่อนรหัสห้องเสมอ
     a.innerHTML = `${esc(baseUrl().replace(/^https?:\/\//, ''))}<wbr><b>/${esc(room.id)}</b>`;
   }
-  $('.keyqr .code').innerHTML = '';
-  $('.keyqr').hidden = true;
+  for (const figure of document.querySelectorAll('.qr[data-private]')) {
+    figure.hidden = true;
+    $('.code', figure).innerHTML = '';
+  }
 }
+
+// ลิงก์ที่ให้สิทธิ์คุมห้อง ใช้กับมือถือของเจ้าของห้องเท่านั้น
+const hostLink = (go = '') => `${baseUrl()}/${room.id}#host=${room.key}${go && `&go=${go}`}`;
 
 function extraPanel() {
   const choices = addresses.length > 1
@@ -330,7 +340,7 @@ function extraPanel() {
         <span class="fine">ถ้าสแกนแล้วเปิดไม่ขึ้น ลองเปลี่ยนเป็นที่อยู่อื่น</span></label>` : '';
   return `<section><h2>คุมห้องจากมือถือ</h2>
     <p>สแกนด้วยมือถือของคุณ เพื่อข้ามเพลง จัดคิว และตั้งค่าจากที่นั่งได้ อย่าให้แขกสแกนอันนี้</p>
-    <figure class="qr keyqr" hidden><div class="code"></div></figure>
+    <figure class="qr" id="remoteqr" data-private hidden><div class="code"></div></figure>
     <div class="row"><button class="btn" data-do="remote">แสดง QR Code ของเจ้าของห้อง</button></div>${choices}</section>`;
 }
 
@@ -345,14 +355,18 @@ const actions = {
     if (body.dataset.phase === 'ready') return play();
     if (player?.getPlayerState?.() === 2) player.playVideo(); else player?.pauseVideo?.();
   },
+  setkey() {
+    showTab('manage');
+    requestAnimationFrame(() => requestAnimationFrame(panel.openKey));
+  },
   full() {
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen?.().catch(() => toast('เบราว์เซอร์นี้เปิดเต็มจอไม่ได้'));
   },
   remote() {
-    const figure = $('.keyqr');
+    const figure = $('#remoteqr');
     figure.hidden = !figure.hidden;
-    $('.code', figure).innerHTML = figure.hidden ? '' : qrSvg(`${baseUrl()}/${room.id}#host=${room.key}`);
+    $('.code', figure).innerHTML = figure.hidden ? '' : qrSvg(hostLink());
     $('[data-do=remote]').textContent = figure.hidden ? 'แสดง QR Code ของเจ้าของห้อง' : 'ซ่อน';
   },
 };
@@ -415,7 +429,9 @@ async function start() {
     }
   }
   createPicker($('#picker'), { room, singer });
-  createPanel($('#panel'), { room, singer, onTv: true, extra: extraPanel() });
+  panel = createPanel($('#panel'), { room, singer, onTv: true, extra: extraPanel(), phoneLink: () => hostLink('key') });
+  document.addEventListener('setkey', actions.setkey);
+  document.addEventListener('findsong', () => showTab('add'));
   $('#panel').addEventListener('moved', e => { memory.set('room', e.detail); drawQr(); });
   $('#panel').addEventListener('change', e => {
     if (e.target.name === 'address') { memory.set('address', e.target.value); drawQr(); }

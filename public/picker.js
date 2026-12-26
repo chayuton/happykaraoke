@@ -40,7 +40,12 @@ export function createPicker(root, { room, singer }) {
 
   function byLink(text) {
     const find = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${text} คาราโอเกะ`.trim())}`;
-    return `
+    const invite = room.state.host && !room.state.hasKey ? `
+      <section class="problem">
+        <p style="margin-bottom:10px">อยากพิมพ์ชื่อเพลงแล้วค้นหาได้เลย ใส่ YouTube API Key ครั้งเดียว ใช้ได้ทั้งห้อง</p>
+        <button class="btn main" data-setkey>${icon('key')} ใส่ YouTube API Key</button>
+      </section>` : '';
+    return `${invite}
       <section>
         <h2>เพิ่มเพลงด้วยลิงก์ YouTube</h2>
         <ol class="steps">
@@ -49,7 +54,6 @@ export function createPicker(root, { room, singer }) {
           <li>กลับมาวางลิงก์ในช่องด้านบน</li>
         </ol>
         <p style="margin-top:14px"><a class="btn main" target="_blank" rel="noopener" href="${esc(find)}">${text ? `หา “${esc(text)}” ใน YouTube` : 'เปิด YouTube'} ${icon('out')}</a></p>
-        ${room.state.host ? '<p class="fine" style="margin-top:12px">ถ้าอยากค้นหาในแอปได้เลย ใส่ YouTube API Key ที่หน้าจัดการ</p>' : ''}
       </section>`;
   }
 
@@ -165,6 +169,7 @@ export function createPicker(root, { room, singer }) {
     if (button.dataset.add) return add(button);
     if (button.dataset.q) { q = input.value = button.dataset.q; find(q); }
     if ('search' in button.dataset) find(q);
+    if ('setkey' in button.dataset) root.dispatchEvent(new CustomEvent('setkey', { bubbles: true }));
   });
   root.addEventListener('change', e => {
     if (!('only' in e.target.dataset)) return;

@@ -26,10 +26,15 @@ Happykaraoke minimal karaoke
 1. สร้างโปรเจกต์ที่ https://console.cloud.google.com/projectcreate ตั้งชื่ออะไรก็ได้ แล้วกด Create
 2. เปิด https://console.cloud.google.com/apis/library/youtube.googleapis.com แล้วกด Enable
 3. เปิด https://console.cloud.google.com/apis/credentials กด Create credentials เลือก API key
-4. ช่อง API restrictions เลือก YouTube Data API v3 ช่อง Application restrictions เลือก None (คำขอออกจากเซิร์ฟเวอร์ของแอป ถ้าจำกัดตามเว็บไซต์หรือ IP จะใช้ไม่ได้)
-5. คัดลอก Key มาวางที่จอหลัก: **จัดการ > ค้นหาเพลงในแอป**
+4. ช่อง API restrictions เลือก YouTube Data API v3 ช่อง Application restrictions เลือก None (คำขอออกจากเซิร์ฟเวอร์ของแอป ถ้าจำกัดตาม IP จะใช้ไม่ได้)
+5. คัดลอก Key แล้วใส่แบบใดแบบหนึ่ง
 
-Key ผูกกับห้อง ถ้าเปิดจอหลักจากเบราว์เซอร์หรือเครื่องอื่น หรือย้ายจากคอมพิวเตอร์ไปขึ้น Vercel ต้องวางใหม่อีกครั้ง ถ้าจอหลักเป็นทีวีที่พิมพ์ลำบาก กด **แสดง QR Code ของเจ้าของห้อง** ในหน้าจัดการ สแกนด้วยมือถือของคุณ แล้ววาง Key จากมือถือได้
+| แบบ | วิธีใส่ | ใช้ได้กับ |
+| --- | --- | --- |
+| ใส่ในแอป | กด **ใส่ YouTube API Key** บนจอหลัก วาง Key แล้วกด **ตรวจและเปิดใช้** ถ้าจอหลักเป็นทีวี กด **วาง Key จากมือถือแทน** | ห้องที่เปิดบนเครื่องนั้น |
+| ใส่ที่โฮสต์ | ตั้งตัวแปร `YOUTUBE_API_KEY` ใน Vercel (Settings > Environment Variables) แล้ว Redeploy | ทุกห้องบนเว็บ รวมถึงห้องที่คนอื่นมาเปิด |
+
+อย่าใส่ Key ลงในไฟล์ของ repo เพราะ repo นี้เป็นสาธารณะ
 
 Google ให้ค้นหาฟรีวันละ 100 ครั้ง แอปจำผลไว้หนึ่งวัน ค้นคำเดิมซ้ำจึงไม่นับเพิ่ม ส่วนเพลงที่อยู่ในเพลย์ลิสต์ของห้องค้นได้ไม่จำกัด ถ้ามีแขกเยอะ แนะนำให้นำเข้าเพลย์ลิสต์คาราโอเกะจาก YouTube ไว้ก่อน
 

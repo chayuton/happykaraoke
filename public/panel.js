@@ -1,8 +1,9 @@
 // หน้าจัดการของเจ้าของห้อง ใช้ทั้งบนจอทีวีและมือถือเจ้าของห้อง
 
 import { $, esc, icon, paint, toast } from './shared.js';
+import { createKeyBox } from './keybox.js';
 
-export function createPanel(root, { room, singer, onTv = false, extra = '' }) {
+export function createPanel(root, { room, singer, phoneLink, onTv = false, extra = '' }) {
   root.classList.add('manage');
   root.innerHTML = `
     <section>
@@ -32,25 +33,7 @@ export function createPanel(root, { room, singer, onTv = false, extra = '' }) {
         <select name="gap"><option value="0">ไม่พัก</option><option value="5">5 วินาที</option><option value="10">10 วินาที</option><option value="20">20 วินาที</option></select></label>
     </section>
     ${extra}
-    <section>
-      <h2>ค้นหาเพลงในแอป</h2>
-      <p class="keystate"></p>
-      <form data-form="key">
-        <label class="field">YouTube API Key
-          <input type="password" name="ytKey" placeholder="ขึ้นต้นด้วย AIza" autocomplete="off"></label>
-        <button class="btn">บันทึก</button>
-      </form>
-      <details class="list">
-        <summary>วิธีขอ API Key ฟรี ${icon('down')}</summary>
-        <ol class="steps" style="padding:4px 0 14px">
-          <li><span>เปิด<a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">หน้าสร้างโปรเจกต์ของ Google</a> ตั้งชื่ออะไรก็ได้ แล้วกด Create</span></li>
-          <li><span>เปิดหน้า <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> แล้วกด Enable</span></li>
-          <li><span>เปิดหน้า <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a> กด Create credentials เลือก API key</span></li>
-          <li>ช่อง API restrictions เลือก YouTube Data API v3 ช่อง Application restrictions เลือก None</li>
-          <li>คัดลอก Key มาวางในช่องด้านบน</li>
-        </ol>
-      </details>
-    </section>
+    <section data-part="key"></section>
     <section>
       <h2>ห้องนี้</h2>
       <div class="row">
@@ -62,6 +45,9 @@ export function createPanel(root, { room, singer, onTv = false, extra = '' }) {
     </section>`;
 
   const saved = $('.saved', root);
+  const keyPart = $('[data-part=key]', root);
+  if (!room.state?.hasKey) root.prepend(keyPart); // ยังไม่มี Key ให้เห็นเป็นอย่างแรก
+  const keyBox = createKeyBox(keyPart, { room, phoneLink });
 
   function draw(state) {
     if (!state.host) return;
@@ -70,9 +56,6 @@ export function createPanel(root, { room, singer, onTv = false, extra = '' }) {
         <button class="btn" data-play="${esc(id)}" data-k="play-${esc(id)}">เพิ่มเข้าคิว</button>
         <button class="btn icon" data-sure="dropList" data-id="${esc(id)}" data-k="drop-${esc(id)}" aria-label="ลบเพลย์ลิสต์ ${esc(name)}">${icon('trash')}</button></li>`).join('')
       || '<li style="border:0;display:block" class="small">ยังไม่มี ตั้งชื่อด้านล่างเพื่อบันทึกคิวตอนนี้เก็บไว้เปิดครั้งหน้า</li>');
-    paint($('.keystate', root), state.hasKey
-      ? 'เปิดใช้อยู่ ค้นหาฟรีวันละ 100 ครั้ง คำที่ค้นซ้ำในวันเดียวกันไม่นับเพิ่ม'
-      : 'ยังไม่เปิดใช้ ตอนนี้เพิ่มเพลงได้ด้วยการวางลิงก์ ใส่ API Key ของ Google เพื่อพิมพ์ชื่อเพลงค้นหาได้เลย');
     for (const name of ['fair', 'guestSkip']) root.querySelector(`[name=${name}]`).checked = state.settings[name];
     $('[name=gap]', root).value = state.settings.gap;
   }
@@ -100,20 +83,17 @@ export function createPanel(root, { room, singer, onTv = false, extra = '' }) {
       const { name, added } = await room.act('importList', { url: form.url.value });
       return `นำเข้า “${name}” ${added} เพลงแล้ว`;
     },
-    key: form => async () => {
-      await room.act('settings', { ytKey: form.ytKey.value.trim() });
-      return room.state.hasKey ? 'บันทึก Key แล้ว ค้นหาในแอปได้เลย' : 'ลบ Key แล้ว';
-    },
   };
 
   root.addEventListener('submit', async e => {
-    e.preventDefault();
     const form = e.target;
+    if (!forms[form.dataset.form]) return; // ฟอร์ม Key ดูแลตัวเองใน keybox.js
+    e.preventDefault();
     const button = e.submitter || $('button', form);
     // form.name เป็นชื่อฟอร์มอยู่แล้ว จึงอ่านช่องกรอกผ่าน elements
     const fields = form.elements;
     const work = forms[form.dataset.form](
-      { name: fields.namedItem('name'), url: fields.namedItem('url'), ytKey: fields.namedItem('ytKey') }, button.value || 'queue');
+      { name: fields.namedItem('name'), url: fields.namedItem('url') }, button.value || 'queue');
     if (await run(button, work)) form.reset();
   });
 
@@ -126,6 +106,7 @@ export function createPanel(root, { room, singer, onTv = false, extra = '' }) {
   // ปุ่มที่ย้อนกลับไม่ได้ ต้องแตะสองครั้ง
   const really = {
     clear: async () => { await room.act('clear'); return 'ล้างคิวแล้ว'; },
+    dropKey: async () => { await room.act('settings', { ytKey: '' }); return 'ลบ Key ของห้องนี้แล้ว'; },
     dropList: async button => { await room.act('dropList', { id: button.dataset.id }); return 'ลบเพลย์ลิสต์แล้ว'; },
     rotate: async () => {
       const next = await room.act('rotate');
@@ -150,4 +131,5 @@ export function createPanel(root, { room, singer, onTv = false, extra = '' }) {
   });
 
   room.watch(draw);
+  return { openKey: keyBox.open };
 }

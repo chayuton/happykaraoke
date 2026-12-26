@@ -136,6 +136,12 @@ details.list[open] > summary .i { transform: rotate(180deg); }
 .switch small { grid-column: 1; margin-top: -6px; }
 
 /* หน้าจัดการ */
+.masked { -webkit-text-security: disc; }
+.tick { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.tick input { width: 22px; height: 22px; margin: 0; accent-color: #fff; }
+.manage form[data-form=key] { grid-template-columns: minmax(0, 1fr); }
+.keystate .who { display: table; margin-bottom: 6px; }
+.manage section[data-part=key] { scroll-margin-top: 1rem; }
 .manage { display: grid; gap: 28px; }
 .manage section { display: grid; gap: 12px; }
 .manage form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
