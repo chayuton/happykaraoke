@@ -14,6 +14,8 @@ import { createSetup } from './setup.js';
 import { withCode } from './lock.js';
 
 const { body } = document;
+const stacked = matchMedia('(orientation: portrait), (max-width: 600px) and (min-height: 401px)'); // ตรงกับใน tv.css
+const touch = matchMedia('(pointer: coarse)');
 let room;
 let shown = null; // qid ของเพลงที่จอกำลังแสดงอยู่
 let player = null;
@@ -48,9 +50,27 @@ const REASONS = {
   150: 'เจ้าของวิดีโออาจไม่ให้เปิดนอก YouTube หรือ YouTube อยากให้ล็อกอินบนเครื่องนี้ก่อน',
 };
 
+// มือถือและแท็บเล็ตอาจไม่ยอมเล่นเสียงจนกว่าจะแตะที่ตัววิดีโอเอง ปุ่มของแอปแตะแทนให้ไม่ได้
+// YouTube ไม่ได้แจ้งทุกครั้งที่ถูกกัน จึงดูเองด้วยว่าผ่านไป 6 วินาทีแล้วยังไม่เริ่มหรือเปล่า
+let stuck;
+function askTap(on) {
+  clearTimeout(stuck);
+  if (on && $('#tap').hidden && stacked.matches) scrollTo(0, 0);
+  $('#tap').hidden = !on;
+}
+function watchStart() {
+  askTap(false);
+  stuck = setTimeout(() => {
+    if (body.dataset.phase !== 'playing' || begun) return;
+    const state = player?.getPlayerState?.();
+    if (state === undefined || state === 3) watchStart(); else askTap(true); // 3 คือกำลังโหลด
+  }, 6000);
+}
+
 function load(vid) {
   wanted = vid;
   begun = false;
+  watchStart();
   if (player) {
     if (player.loadVideoById) player.loadVideoById(vid); // ถ้ายังไม่พร้อม onReady จะเล่นให้
     return;
@@ -67,7 +87,7 @@ function load(vid) {
       },
       onStateChange: onPlayer,
       onError: onProblem,
-      onAutoplayBlocked: () => toast('เบราว์เซอร์กันเสียงไว้ กดปุ่มเล่นบนวิดีโอหนึ่งครั้ง'),
+      onAutoplayBlocked: () => { if (body.dataset.phase === 'playing') askTap(true); },
     },
   });
 }
@@ -76,7 +96,7 @@ function onPlayer({ data }) {
   if (body.dataset.phase !== 'playing') return;
   clearTimeout(settle);
   if (data === 0) { if (begun) advance(); return; } // ตอนสั่งหยุดเพลงเก่า YouTube อาจแจ้งว่าจบตามมาทีหลัง
-  if (data === 1) { begun = true; failures = 0; }
+  if (data === 1) { begun = true; failures = 0; askTap(false); }
   drawButtons();
   if (data === 1 || data === 2) settle = setTimeout(report, 800);
 }
@@ -100,6 +120,7 @@ function onProblem({ data: code }) {
 
 function phase(name) {
   body.dataset.phase = name;
+  if (name !== 'playing') askTap(false);
   drawButtons();
 }
 
@@ -218,6 +239,8 @@ let awake;
 async function stayAwake() {
   try { if (!awake || awake.released) awake = await navigator.wakeLock.request('screen'); } catch { /* บางเครื่องไม่รองรับ */ }
 }
+// มือถือและแท็บเล็ตดับจอเร็ว ระหว่างรอแขกสแกนจึงต้องกันจอดับด้วย ไม่ใช่เฉพาะตอนเล่นเพลง
+const needAwake = () => body.dataset.phase === 'playing' || (touch.matches && body.dataset.phase !== 'resting');
 
 // บนเว็บออนไลน์ ถ้าไม่มีใครขยับ 2 ชั่วโมง จอจะพักจนกว่าจะมีคนแตะ
 // เปิดทิ้งไว้ข้ามวันจะได้ไม่ใช้โควตาฟรีของโฮสต์จนหมด ส่วนบนคอมพิวเตอร์ของตัวเองไม่ต้องพัก
@@ -229,6 +252,7 @@ if (location.protocol === 'https:') {
     if (!room?.state || room.resting || Date.now() - lastNews < REST_AFTER) return;
     stop();
     phase('resting');
+    awake?.release().catch(() => {});
     room.rest();
   }, 60_000);
 }
@@ -241,6 +265,7 @@ async function resume() {
     return toast(e.message);
   }
   lastNews = Date.now();
+  if (touch.matches) stayAwake();
   shown = null;
   phase('idle');
   onState(room.state);
@@ -291,7 +316,6 @@ function drawButtons() {
   $('[data-do=toggle] use').setAttribute('href', `/icons.svg#${paused ? 'play' : 'pause'}`);
 }
 
-const small = matchMedia('(max-width: 820px), (orientation: portrait)');
 let panel;
 let setup;
 
@@ -301,8 +325,10 @@ function showTab(name) {
   for (const tab of document.querySelectorAll('#tabs button')) tab.setAttribute('aria-pressed', tab.dataset.tab === name);
   // จำนวนที่ค้นไปอาจเปลี่ยนโดยห้องไม่เปลี่ยน ขอตัวเลขล่าสุดตอนเปิดดู
   if (name === 'manage') room.refresh().catch(() => {});
-  if (name === 'add') $('#picker input').focus({ preventScroll: true });
-  if (small.matches) requestAnimationFrame(() => (name === 'queue' ? scrollTo(0, 0) : $('#side').scrollIntoView()));
+  // จอสัมผัสไม่ต้องโฟกัสให้ แป้นพิมพ์จะเด้งมาบังเพลงที่เลือกได้โดยไม่ต้องพิมพ์
+  if (name === 'add' && !touch.matches) $('#picker input').focus({ preventScroll: true });
+  // วิดีโอค้างอยู่บนสุดของจอ เลื่อนแค่ให้แถบที่เลือกมาต่อใต้วิดีโอพอดี
+  if (stacked.matches) requestAnimationFrame(() => scrollTo(0, name === 'queue' ? 0 : $('#side').offsetTop - $('#stage').offsetHeight));
 }
 
 // ไม่มีใครแตะแถบข้าง 90 วินาที ให้กลับไปโชว์ QR Code กับคิว แขกจะได้สแกนต่อ
@@ -354,6 +380,20 @@ function extraPanel() {
     <div class="row"><button class="btn" data-do="remote">แสดง QR Code ของเจ้าของห้อง</button></div>${choices}</section>`;
 }
 
+// ---------- เต็มจอ ----------
+
+// iPhone เปิดทั้งหน้าเว็บเต็มจอไม่ได้ ปุ่มนี้จึงซ่อนคิวให้วิดีโอใหญ่ขึ้นตอนวางแนวนอนแทน (body.wide ใน tv.css)
+const page = document.documentElement;
+const goFull = page.requestFullscreen || page.webkitRequestFullscreen; // iPad รุ่นเก่ามีแต่ชื่อ webkit
+const canFull = !!goFull && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled) !== false;
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+$('.full-label').parentElement.hidden = !canFull;
+
+function widen(on) {
+  body.classList.toggle('wide', on);
+  if (on && room?.state?.now) showTab('queue');
+}
+
 // ---------- เริ่มทำงาน ----------
 
 const actions = {
@@ -374,8 +414,13 @@ const actions = {
     requestAnimationFrame(() => requestAnimationFrame(panel.openKey));
   },
   full() {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen?.().catch(() => toast('เบราว์เซอร์นี้เปิดเต็มจอไม่ได้'));
+    if (!canFull) {
+      widen(!body.classList.contains('wide'));
+      if (stacked.matches) toast('หมุนเครื่องเป็นแนวนอน วิดีโอจะเต็มความกว้างจอ');
+      return;
+    }
+    if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else Promise.resolve(goFull.call(page)).catch(() => toast('เบราว์เซอร์นี้เปิดเต็มจอไม่ได้'));
   },
   remote() {
     const figure = $('#remoteqr');
@@ -385,7 +430,11 @@ const actions = {
   },
 };
 
-document.addEventListener('pointerdown', () => { clicked = true; lastNews = Date.now(); }, { capture: true, passive: true });
+document.addEventListener('pointerdown', () => {
+  clicked = true;
+  lastNews = Date.now();
+  if (needAwake()) stayAwake();
+}, { capture: true, passive: true });
 document.addEventListener('click', e => {
   const button = e.target.closest('button');
   if (!button) return;
@@ -401,10 +450,13 @@ document.addEventListener('keydown', e => {
   const key = { ' ': 'toggle', n: 'skip', r: 'restart', f: 'full' }[e.key.toLowerCase()];
   if (key && (room?.state?.now || key === 'full')) { e.preventDefault(); actions[key](); }
 });
-document.addEventListener('fullscreenchange', () => {
-  $('.full-label').textContent = document.fullscreenElement ? 'ออกจากเต็มจอ' : 'เปิดเต็มจอ';
-});
-document.addEventListener('visibilitychange', () => { if (!document.hidden && body.dataset.phase === 'playing') stayAwake(); });
+for (const type of ['fullscreenchange', 'webkitfullscreenchange']) {
+  document.addEventListener(type, () => {
+    $('.full-label').textContent = isFull() ? 'ออกจากเต็มจอ' : 'เปิดเต็มจอ';
+    widen(isFull());
+  });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && needAwake()) stayAwake(); });
 
 const nameBox = $('#singer');
 nameBox.value = memory.get('singer') || 'เจ้าของห้อง';
